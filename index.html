@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Corso di chitarra metal: Master of Puppets e Lovedrive</title>
+<style>
+  :root {
+    --bg: #121212; --panel: #1c1c1c; --panel2: #242424; --line: #333;
+    --text: #e8e6e3; --muted: #9a9790; --accent: #e0a526; --ok: #5cb85c; --bad: #d9534f; --hl: #3a2f12;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, sans-serif; }
+  header { padding: 16px 20px; border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+  header h1 { font-size: 20px; margin: 0; }
+  nav { display: flex; gap: 6px; flex-wrap: wrap; }
+  nav button { background: var(--panel); color: var(--text); border: 1px solid var(--line); padding: 8px 14px; border-radius: 6px; cursor: pointer; font-size: 15px; }
+  nav button.active { background: var(--accent); color: #111; border-color: var(--accent); font-weight: 600; }
+  main { max-width: 1000px; margin: 0 auto; padding: 20px; }
+  section.view { display: none; }
+  section.view.active { display: block; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px; margin-bottom: 16px; }
+  .card h2, .card h3 { margin-top: 0; }
+  .muted { color: var(--muted); }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  button.btn { background: var(--panel2); color: var(--text); border: 1px solid var(--line); padding: 8px 14px; border-radius: 6px; cursor: pointer; font-size: 15px; }
+  button.btn.primary { background: var(--accent); color: #111; border-color: var(--accent); font-weight: 600; }
+  button.btn:disabled { opacity: .4; cursor: not-allowed; }
+  input[type=number] { width: 70px; background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 4px; padding: 5px; font-size: 15px; }
+  select { background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 4px; padding: 5px; font-size: 15px; }
+  .level { border-left: 4px solid var(--line); }
+  .level.current { border-left-color: var(--accent); }
+  .level.done { border-left-color: var(--ok); }
+  .badge { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 10px; background: var(--panel2); border: 1px solid var(--line); margin-left: 6px; vertical-align: middle; }
+  .badge.ok { background: #1f3a1f; border-color: var(--ok); }
+  .badge.cur { background: var(--hl); border-color: var(--accent); }
+  .lesson { background: var(--panel2); border-radius: 6px; padding: 12px 14px; margin: 10px 0; }
+  .lesson summary { cursor: pointer; font-weight: 600; }
+  .tab { display: flex; overflow-x: auto; font: 15px/1.25 ui-monospace, monospace; padding: 8px 0; margin: 8px 0; background: #0d0d0d; border-radius: 4px; }
+  .tab .col { display: flex; flex-direction: column; padding: 0 1px; }
+  .tab .col.lbl { padding: 0 6px; color: var(--muted); position: sticky; left: 0; background: #0d0d0d; }
+  .tab .col.on { background: var(--hl); color: var(--accent); }
+  .tab .cell { white-space: pre; height: 1.25em; }
+  .tab .meta { color: var(--muted); font-size: 12px; }
+  .player { border-top: 1px dashed var(--line); padding-top: 10px; margin-top: 6px; }
+  .bpm { font-size: 22px; font-weight: 700; min-width: 90px; display: inline-block; }
+  .ok { color: var(--ok); } .bad { color: var(--bad); }
+  ul.tight { margin: 6px 0; padding-left: 20px; }
+  .song { background: var(--panel2); border-radius: 6px; padding: 10px 14px; margin: 8px 0; }
+  .song h4 { margin: 0 0 4px; }
+  .song label { display: block; margin: 2px 0; }
+  .bar { height: 8px; background: var(--panel2); border-radius: 4px; overflow: hidden; }
+  .bar > div { height: 100%; background: var(--accent); }
+  .tuner-note { font-size: 64px; font-weight: 800; text-align: center; }
+  .tuner-meter { position: relative; height: 24px; background: var(--panel2); border-radius: 12px; margin: 10px 0; }
+  .tuner-meter .center { position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; background: var(--ok); }
+  .tuner-meter .needle { position: absolute; top: 2px; width: 6px; height: 20px; border-radius: 3px; background: var(--accent); transition: left .08s; }
+  .phase { padding: 8px 12px; border-radius: 6px; background: var(--panel2); margin: 6px 0; }
+  .phase.now { background: var(--hl); border: 1px solid var(--accent); }
+  .timer { font-size: 40px; font-weight: 800; }
+  svg text { fill: var(--text); font: 12px system-ui; }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <h1>🎸 Corso metal: power chord → <em>Master of Puppets</em> e <em>Lovedrive</em></h1>
+  <nav>
+    <button data-view="oggi" class="active">Oggi</button>
+    <button data-view="corso">Corso</button>
+    <button data-view="brani">Brani</button>
+    <button data-view="accordatore">Accordatore</button>
+    <button data-view="info">Come funziona</button>
+  </nav>
+</header>
+<main>
+
+<section class="view active" id="v-oggi"></section>
+<section class="view" id="v-corso"></section>
+<section class="view" id="v-brani"></section>
+
+<section class="view" id="v-accordatore">
+  <div class="card">
+    <h2>Accordatore (microfono)</h2>
+    <p class="muted">Accordatura standard, dalla corda più grossa: E A D G B e. Chitarra vicina al microfono, una corda alla volta, lasciala suonare. Funziona meglio col suono pulito.</p>
+    <div class="row"><button class="btn primary" id="tunerBtn">Avvia accordatore</button><span id="tunerMsg" class="muted"></span></div>
+    <div class="tuner-note" id="tunerNote">–</div>
+    <div class="tuner-meter"><div class="center"></div><div class="needle" id="tunerNeedle" style="left:calc(50% - 3px)"></div></div>
+    <p style="text-align:center" id="tunerInfo" class="muted">&nbsp;</p>
+  </div>
+</section>
+
+<section class="view" id="v-info">
+  <div class="card">
+    <h2>Come funziona il corso</h2>
+    <ul>
+      <li><b>9 livelli</b>, ognuno con 2–3 lezioni. Ogni lezione ha esercizi con la tablatura, un <b>player</b> che te li fa sentire e un <b>metronomo che accelera da solo</b> (allenatore di velocità).</li>
+      <li>Una lezione è superata quando hai suonato <b>pulito</b> ogni esercizio al tempo obiettivo. Pulito vuol dire: niente note sporche, a tempo, per 4 ripetizioni di fila. Lì premi <b>"Pulito a questo tempo"</b>.</li>
+      <li>La pagina <b>Oggi</b> ti prepara la sessione del giorno in base ai minuti che hai: riscaldamento, tecnica e brano.</li>
+      <li>La pagina <b>Brani</b> mette in ordine di difficoltà le 16 canzoni dei due album. Per ogni brano ti dice da che livello conviene attaccarlo e ti fa spuntare le parti imparate.</li>
+      <li>I progressi restano salvati in questo browser (localStorage). Se cambi browser o cancelli i dati, si azzerano: usa <b>Esporta/Importa</b> in fondo alla pagina Corso.</li>
+    </ul>
+    <h3>Perché niente tablature dei brani qui dentro</h3>
+    <p>Le tablature di Metallica e Scorpions sono protette da copyright, quindi non le ho trascritte. Gli esercizi del corso sono riff originali che allenano le stesse tecniche. Per i brani veri ogni scheda ha il link di ricerca su <b>Songsterr</b>, che ha tablature con licenza e la riproduzione rallentabile. In alternativa ci sono i libri di tablature ufficiali (Hal Leonard, serie "Guitar Recorded Versions").</p>
+    <h3>Tre regole per non farsi male (a qualunque età)</h3>
+    <ul>
+      <li>Il riff di <i>Master of Puppets</i> e quelli di <i>Battery</i> e <i>Damage, Inc.</i> si suonano quasi tutti di sola pennata in giù, a velocità molto alta. È lo sforzo più duro per l'avambraccio. <b>Se senti dolore (non fatica, dolore) ti fermi</b> e riprendi il giorno dopo.</li>
+      <li>Polso morbido, spalla bassa, pause di 1 minuto ogni 10. Meglio 20 minuti al giorno che 2 ore la domenica.</li>
+      <li>Si sale di tempo solo quando il tempo prima è pulito. Suonare veloce e sporco allena a suonare sporco.</li>
+    </ul>
+  </div>
+</section>
+</main>
+
+<script>
+/* ===================== DATI DEL CORSO ===================== */
+/* Notazione esercizi: token separati da spazi.
+   nota:   corda:tasto/durata[mod]   es. 6:0/8pm   (corda 6 = Mi grave)
+   accordo:[6:0+5:2+4:2]/4           power chord: PC6:3/8 (fondamentale sulla 6a, tasto 3) o PC5:3/8
+   pausa:  r/8
+   durate: 1 2 4 8 16 (4 = semiminima)   mod: pm (palm mute)  b (bending 1 tono)  ~ (vibrato)  h (hammer-on)  p (pull-off)  > (accento) */
+const LEVELS = [
+ { n:1, title:"Le basi: mani, plettro e corde gravi",
+   intro:"Teoria minima: tutto quello che serve sono le note sulla 6a (Mi) e sulla 5a corda (La), perché lì stanno le fondamentali dei power chord. Mi/E = 0, Sol/G = 3, La/A = 5, Si/B = 7 sulla 6a corda; La/A = 0, Do/C = 3, Re/D = 5, Mi/E = 7 sulla 5a.",
+   lessons:[
+    { id:"1a", title:"Pennata in giù e palm mute",
+      text:"Appoggia il lato della mano destra sulle corde, appena prima del ponte: è il <b>palm mute</b> (PM), il suono 'chug' del metal. Solo pennate in giù, piccole, dal polso.",
+      ex:[{ id:"1a1", name:"Corda di Mi a vuoto, palm mute", seq:"6:0/8pm 6:0/8pm 6:0/8pm 6:0/8pm 6:0/8pm 6:0/8pm 6:0/8pm 6:0/8pm", start:60, target:100 }]},
+    { id:"1b", title:"Cromatico 1-2-3-4",
+      text:"Un dito per tasto: indice al 1°, medio al 2°, anulare al 3°, mignolo al 4°. Pennata alternata (giù-su). Scalda le dita e allena l'indipendenza.",
+      ex:[{ id:"1b1", name:"Cromatico sulle corde 6 e 5", seq:"6:1/8 6:2/8 6:3/8 6:4/8 5:1/8 5:2/8 5:3/8 5:4/8 5:4/8 5:3/8 5:2/8 5:1/8 6:4/8 6:3/8 6:2/8 6:1/8", start:60, target:100 }]},
+    { id:"1c", title:"Le note della 6a corda",
+      text:"Impara a memoria: tasto 0 = E, 3 = G, 5 = A, 7 = B, 8 = C, 10 = D, 12 = E. Dillo ad alta voce mentre suoni.",
+      ex:[{ id:"1c1", name:"E – G – A – B e ritorno", seq:"6:0/4 6:3/4 6:5/4 6:7/4 6:5/4 6:3/4 6:0/2", start:60, target:90 }]}
+   ]},
+ { n:2, title:"Power chord",
+   intro:"Il power chord è fatto di due note: la fondamentale e la quinta, due tasti più su sulla corda sotto. Stessa forma ovunque sul manico. Si chiama col nome della fondamentale + '5' (E5, G5, A5…).",
+   lessons:[
+    { id:"2a", title:"Power chord sulla 6a corda",
+      text:"Indice sulla 6a corda, anulare due tasti più su sulla 5a. Le altre corde vanno spente: il polpastrello dell'indice tocca appena la 4a corda.",
+      ex:[{ id:"2a1", name:"E5 – G5 – A5 – G5", seq:"PC6:0/4 PC6:0/4 PC6:3/4 PC6:3/4 PC6:5/4 PC6:5/4 PC6:3/4 PC6:3/4", start:60, target:100 }]},
+    { id:"2b", title:"Power chord sulla 5a corda e cambi",
+      text:"Stessa forma, spostata di una corda: fondamentale sulla 5a. Gli spostamenti sono la parte difficile: guarda il tasto d'arrivo <i>prima</i> di muovere la mano.",
+      ex:[{ id:"2b1", name:"A5 – C5 – D5 – C5", seq:"PC5:0/4 PC5:0/4 PC5:3/4 PC5:3/4 PC5:5/4 PC5:5/4 PC5:3/4 PC5:3/4", start:60, target:100 },
+          { id:"2b2", name:"Cambio fra le due corde", seq:"PC6:0/4 PC6:3/4 PC5:0/4 PC5:3/4 PC6:5/4 PC5:3/4 PC6:3/2", start:60, target:90 }]},
+    { id:"2c", title:"Chug + accordo: il primo riff",
+      text:"Il modello più comune nel metal: corda a vuoto in palm mute, poi un accordo aperto (senza palm mute) come 'risposta'.",
+      ex:[{ id:"2c1", name:"Riff originale n.1", seq:"6:0/8pm 6:0/8pm 6:0/8pm PC6:3/8 6:0/8pm 6:0/8pm PC6:5/8 PC6:3/8", start:70, target:110 }]}
+   ]},
+ { n:3, title:"Ritmo hard rock (primi brani: Scorpions e The Thing That Should Not Be)",
+   intro:"Qui si suona già: Lovedrive, Loving You Sunday Morning e The Thing That Should Not Be sono raggiungibili con quello che hai imparato fin qui, a tempo ridotto.",
+   lessons:[
+    { id:"3a", title:"Resistenza in pennata in giù",
+      text:"Ottavi continui di sola pennata in giù per 60 secondi senza fermarti. È la base di tutto Master of Puppets. Avambraccio rilassato: il movimento parte dal polso.",
+      ex:[{ id:"3a1", name:"Ottavi in giù, 4 battute", seq:"6:0/8pm 6:0/8pm 6:0/8pm 6:0/8pm 6:0/8pm 6:0/8pm 6:0/8pm 6:0/8pm 6:0/8pm 6:0/8pm 6:0/8pm 6:0/8pm PC6:3/8 PC6:3/8 PC6:5/8 PC6:5/8", start:80, target:130 }]},
+    { id:"3b", title:"Riff hard rock anni '70",
+      text:"Accordi aperti che suonano pieni, con pause nette: la mano sinistra allenta la pressione per spegnere il suono nelle pause (r).",
+      ex:[{ id:"3b1", name:"Riff originale n.2", seq:"PC5:0/8 PC5:0/8 r/8 PC5:3/8 r/8 PC5:5/8 PC5:3/8 PC5:0/8 PC6:5/8 PC6:5/8 r/8 PC6:3/8 r/8 PC6:5/4 r/8", start:70, target:120 }]},
+    { id:"3c", title:"Riff lento e pesante",
+      text:"Tempi lenti, note gravi, ogni colpo deciso. Il difficile qui è restare a tempo senza correre.",
+      ex:[{ id:"3c1", name:"Riff originale n.3 (lento)", seq:"PC6:0/4> PC6:0/8 PC6:1/8 PC6:0/4 r/4 PC6:3/4> PC6:1/8 PC6:0/8 6:0/2pm", start:60, target:80 }]}
+   ]},
+ { n:4, title:"Galoppo e sedicesimi",
+   intro:"Il 'galoppo' (un ottavo + due sedicesimi: tà-ta-ta) è il ritmo di base del thrash. Qui si passa anche alla pennata alternata sui sedicesimi.",
+   lessons:[
+    { id:"4a", title:"Il galoppo",
+      text:"Pennate: giù – giù – su (classico) oppure tutto in giù quando sarai più veloce. Conta 'uno-e-a, due-e-a'.",
+      ex:[{ id:"4a1", name:"Galoppo su Mi", seq:"6:0/8pm 6:0/16pm 6:0/16pm 6:0/8pm 6:0/16pm 6:0/16pm 6:0/8pm 6:0/16pm 6:0/16pm PC6:5/8 PC6:3/8", start:70, target:120 }]},
+    { id:"4b", title:"Contrattempo (stile Is There Anybody There?)",
+      text:"Accordo solo sul 'e' (il controtempo), pausa sul battere. Il piede batte sul click, la mano suona in mezzo.",
+      ex:[{ id:"4b1", name:"Accordi in levare", seq:"r/8 PC5:0/8 r/8 PC5:0/8 r/8 PC5:3/8 r/8 PC5:3/8 r/8 PC6:5/8 r/8 PC6:5/8 r/8 PC6:3/8 r/8 PC6:3/8", start:70, target:110 }]},
+    { id:"4c", title:"Rock veloce (stile Another Piece of Meat / Can't Get Enough)",
+      text:"Ottavi spinti con accenti sui power chord. Qui conta l'energia della mano destra.",
+      ex:[{ id:"4c1", name:"Riff originale n.4", seq:"6:0/8pm 6:0/8pm PC6:3/8> 6:0/8pm 6:0/8pm PC6:5/8> 6:0/8pm PC6:3/8 6:0/8pm 6:0/8pm PC6:7/8> 6:0/8pm PC6:5/8 PC6:3/8 PC6:5/4", start:80, target:140 }]}
+   ]},
+ { n:5, title:"Riff misti: note singole + accordi (thrash di base)",
+   intro:"I riff di Metallica alternano note singole sulla 6a corda e power chord. Serve precisione negli spostamenti e stop netti.",
+   lessons:[
+    { id:"5a", title:"Riff cromatico",
+      text:"Note singole che salgono di un tasto (cromatismo), con la corda a vuoto che fa da perno. Palm mute sulle note gravi, aperto sugli accordi.",
+      ex:[{ id:"5a1", name:"Riff originale n.5", seq:"6:0/16pm 6:0/16pm 6:1/8 6:0/16pm 6:0/16pm 6:2/8 6:0/16pm 6:0/16pm 6:3/8 6:0/16pm 6:0/16pm PC6:5/8 PC6:3/8 PC6:1/8", start:70, target:130 }]},
+    { id:"5b", title:"Stop e silenzi",
+      text:"Le pause nel metal sono violente: suono tagliato di netto. Mano sinistra si solleva leggermente e mano destra si appoggia su tutte le corde.",
+      ex:[{ id:"5b1", name:"Stop secchi", seq:"PC6:5/8> r/8 PC6:5/8> r/8 PC6:3/8> r/8 6:0/16pm 6:0/16pm 6:0/8pm PC6:1/8> r/8 PC6:1/8> r/8 PC6:0/4> r/4", start:70, target:130 }]}
+   ]},
+ { n:6, title:"Suono pulito: arpeggi e accordi aperti",
+   intro:"Per gli intro di Welcome Home (Sanitarium), Battery, l'interludio di Master of Puppets, Always Somewhere e Holiday servono arpeggi puliti. Ti bastano pochi accordi aperti: Em, Am, C, G, D.",
+   lessons:[
+    { id:"6a", title:"Arpeggio di Em e Am",
+      text:"Suono pulito (distorsione spenta). Tieni l'accordo premuto e lascia suonare tutte le note insieme.",
+      clean:true,
+      ex:[{ id:"6a1", name:"Em → Am arpeggiati", seq:"6:0/8 4:2/8 3:0/8 2:0/8 1:0/8 2:0/8 3:0/8 4:2/8 5:0/8 4:2/8 3:2/8 2:1/8 1:0/8 2:1/8 3:2/8 4:2/8", start:60, target:100, clean:true }]},
+    { id:"6b", title:"Accordi aperti strappati",
+      text:"Em, C, G, D: cambi lenti, un accordo ogni battuta, poi ogni mezza battuta.",
+      clean:true,
+      ex:[{ id:"6b1", name:"Em – C – G – D", seq:"[6:0+5:2+4:2+3:0+2:0+1:0]/2 [5:3+4:2+3:0+2:1+1:0]/2 [6:3+5:2+4:0+3:0+2:0+1:3]/2 [4:0+3:2+2:3+1:2]/2", start:60, target:90, clean:true }]},
+    { id:"6c", title:"Arpeggio con nota che si muove",
+      text:"Tipico degli intro malinconici: l'accordo resta fermo e una nota sola scende di tasto in tasto.",
+      clean:true,
+      ex:[{ id:"6c1", name:"Arpeggio originale discendente", seq:"5:0/8 4:2/8 3:2/8 2:1/8 5:0/8 4:2/8 3:2/8 2:0/8 5:0/8 4:2/8 3:1/8 2:0/8 5:0/8 4:2/8 3:0/8 2:0/8", start:60, target:100, clean:true }]}
+   ]},
+ { n:7, title:"Tecniche soliste di base",
+   intro:"Bending, vibrato, hammer-on, pull-off e una scala sola: la pentatonica minore. Con questi elementi si costruisce gran parte degli assoli dei due album.",
+   lessons:[
+    { id:"7a", title:"Bending e vibrato",
+      text:"Bending: spingi la corda verso l'alto con anulare aiutato da medio e indice, finché la nota sale di un tono (come 2 tasti sopra). Controlla col player.",
+      ex:[{ id:"7a1", name:"Bending di un tono + vibrato", seq:"3:14/4b 3:12/4 2:15/4~ 2:12/4 3:14/4b 3:12/8 4:14/8 3:12/2~", start:60, target:80 }]},
+    { id:"7b", title:"Pentatonica di Mi minore (12° tasto)",
+      text:"La scala degli assoli rock. Dita: 12° tasto indice, 14° anulare, 15° mignolo. Su e giù, pennata alternata.",
+      ex:[{ id:"7b1", name:"Pentatonica Em, salita e discesa", seq:"6:12/8 6:15/8 5:12/8 5:14/8 4:12/8 4:14/8 3:12/8 3:14/8 2:12/8 2:15/8 1:12/8 1:15/8 1:12/8 2:15/8 2:12/8 3:14/8", start:60, target:110 }]},
+    { id:"7c", title:"Legato: hammer-on e pull-off",
+      text:"Pennata solo sulla prima nota: la seconda la fai 'martellando' (h) o 'strappando' (p) con la mano sinistra.",
+      ex:[{ id:"7c1", name:"Frase in legato", seq:"1:12/16h 1:15/16p 1:12/8 2:12/16h 2:15/16p 2:12/8 3:12/16h 3:14/16p 3:12/8 4:12/16h 4:14/16 4:12/4~", start:60, target:100 }]}
+   ]},
+ { n:8, title:"Velocità e resistenza (thrash a tempo pieno)",
+   intro:"Il livello più lungo. Battery, Master of Puppets, Disposable Heroes e Damage, Inc. sono molto veloci e quasi tutti in pennata in giù. Qui l'allenatore di velocità diventa lo strumento principale: +2 bpm alla volta, settimane di lavoro.",
+   lessons:[
+    { id:"8a", title:"Pennata in giù veloce",
+      text:"Gli ottavi in giù sopra i 180 bpm sono l'obiettivo finale. Movimento minimo, il plettro sfiora appena la corda. Se l'avambraccio si irrigidisce, abbassa di 10 bpm.",
+      ex:[{ id:"8a1", name:"Ottavi in giù con cambi", seq:"6:0/8pm 6:0/8pm 6:0/8pm 6:0/8pm PC6:5/8 PC6:5/8 PC6:3/8 PC6:3/8 6:0/8pm 6:0/8pm 6:0/8pm 6:0/8pm PC6:7/8 PC6:7/8 PC6:5/8 PC6:5/8", start:120, target:190 }]},
+    { id:"8b", title:"Tremolo picking",
+      text:"Sedicesimi in pennata alternata il più leggera possibile. Usato nelle parti più furiose di thrash.",
+      ex:[{ id:"8b1", name:"Sedicesimi con cambio di nota", seq:"6:0/16pm 6:0/16pm 6:0/16pm 6:0/16pm 6:1/16pm 6:1/16pm 6:1/16pm 6:1/16pm 6:3/16pm 6:3/16pm 6:3/16pm 6:3/16pm 6:1/16pm 6:1/16pm 6:1/16pm 6:1/16pm", start:80, target:150 }]},
+    { id:"8c", title:"Galoppo veloce in giù",
+      text:"Il galoppo tutto in pennata in giù, a tempo alto. È lo stile ritmico di Hetfield: duro ma da qui passano interi brani.",
+      ex:[{ id:"8c1", name:"Galoppo thrash originale", seq:"6:0/8pm 6:0/16pm 6:0/16pm 6:0/8pm 6:0/16pm 6:0/16pm PC6:3/8 6:0/16pm 6:0/16pm PC6:5/8 6:0/16pm 6:0/16pm", start:90, target:170 }]}
+   ]},
+ { n:9, title:"Assoli",
+   intro:"Gli assoli di Hammett, Schenker e Jabs si imparano una frase alla volta, a metà velocità, con Songsterr rallentato. Questo livello ti dà il metodo, i brani ti danno il materiale.",
+   lessons:[
+    { id:"9a", title:"Frase con bending e legato",
+      text:"Unisci quanto fatto al livello 7: bending, pull-off, vibrato finale. Ogni nota deve suonare intonata.",
+      ex:[{ id:"9a1", name:"Lick originale n.1", seq:"2:15/8b 2:15/8 1:12/16 2:15/16p 2:12/8 3:14/8b 3:12/8 4:14/4~", start:60, target:100 }]},
+    { id:"9b", title:"Sequenza veloce in pentatonica",
+      text:"Gruppi di tre note che scendono: uno dei pattern più usati per suonare 'veloce' negli assoli.",
+      ex:[{ id:"9b1", name:"Discesa a gruppi di 3", seq:"1:15/16 1:12/16 2:15/16 1:12/16 2:15/16 2:12/16 2:15/16 2:12/16 3:14/16 2:12/16 3:14/16 3:12/16 3:14/16 3:12/16 4:14/16 4:12/16", start:60, target:120 }]},
+    { id:"9c", title:"Metodo per imparare un assolo",
+      text:"1) Ascolta l'assolo 5 volte senza suonare. 2) Dividilo in frasi da 2–4 secondi. 3) Una frase al giorno al 50% della velocità su Songsterr. 4) Unisci le frasi due a due. 5) Sali al 75%, poi al 100%. Spunta le frasi nella pagina Brani.",
+      ex:[{ id:"9c1", name:"Lick originale n.2 (riepilogo)", seq:"3:12/8 3:14/8b 3:14/8 3:12/8 4:14/16h 3:12/16p 4:14/8 4:12/8 5:14/8b 5:12/8 6:15/16p 6:12/16 6:12/4~", start:60, target:110 }]}
+   ]}
+];
+
+const SONG_SEARCH = q => "https://www.songsterr.com/?pattern=" + encodeURIComponent(q);
+/* Livelli consigliati: stima mia in base a tecnica e velocità, non un dato ufficiale. */
+const ALBUMS = [
+ { name:"Scorpions – Lovedrive (1979)", artist:"Scorpions", songs:[
+   { t:"Lovedrive", lvl:3, solo:9, note:"Mid-tempo, power chord. Buon primo brano.", extra:[] },
+   { t:"Loving You Sunday Morning", lvl:3, solo:9, note:"Hard rock mid-tempo, riff con accordi aperti.", extra:[] },
+   { t:"Is There Anybody There?", lvl:4, solo:9, note:"Ritmo in levare con influenze reggae (lezione 4b).", extra:[] },
+   { t:"Another Piece of Meat", lvl:4, solo:9, note:"Veloce e diretto, mano destra energica.", extra:[] },
+   { t:"Can't Get Enough", lvl:4, solo:9, note:"Veloce, ottavi spinti.", extra:[] },
+   { t:"Always Somewhere", lvl:6, solo:9, note:"Ballata: suono pulito, arpeggi e accordi aperti.", extra:[] },
+   { t:"Holiday", lvl:6, solo:9, note:"Intro acustico/pulito, poi cresce in elettrico.", extra:["Intro pulito/acustico"] },
+   { t:"Coast to Coast", lvl:5, solo:9, note:"Strumentale: la parte ritmica è accessibile, le melodie soliste sono da livello 9.", extra:["Melodie soliste (strumentale)"] }
+ ]},
+ { name:"Metallica – Master of Puppets (1986)", artist:"Metallica", songs:[
+   { t:"The Thing That Should Not Be", lvl:3, solo:9, note:"Lenta e pesante: il brano più accessibile dell'album. Controlla l'accordatura indicata nella tablatura.", extra:[] },
+   { t:"Leper Messiah", lvl:5, solo:9, note:"Mid-tempo con riff misti, qualche parte più veloce.", extra:[] },
+   { t:"Welcome Home (Sanitarium)", lvl:6, solo:9, note:"Intro con arpeggio pulito, poi cresce fino al thrash.", extra:["Intro arpeggiato pulito"] },
+   { t:"Orion", lvl:5, solo:9, note:"Strumentale lungo: riff pesanti, sezione centrale melodica, parti soliste.", extra:["Sezione centrale melodica"] },
+   { t:"Master of Puppets", lvl:8, solo:9, note:"Riff molto veloci in pennata in giù. L'interludio pulito si può imparare già dal livello 6.", extra:["Interludio pulito (dal livello 6)"] },
+   { t:"Battery", lvl:8, solo:9, note:"Intro pulito armonizzato (livello 6), poi thrash velocissimo.", extra:["Intro pulito (dal livello 6)"] },
+   { t:"Disposable Heroes", lvl:8, solo:9, note:"Molto veloce e lungo, tanto galoppo: resistenza.", extra:[] },
+   { t:"Damage, Inc.", lvl:8, solo:9, note:"Il più veloce: da tenere per ultimo.", extra:[] }
+ ]}
+];
+const BASE_SECTIONS = ["Riff principale a metà velocità", "Strofa e ritornello", "Parti di raccordo / bridge", "Tutta la ritmica a velocità piena", "Assolo/i", "Brano intero sopra la registrazione"];
+
+/* ===================== STATO ===================== */
+const KEY = "corsoMetal.v1";
+const state = Object.assign({ minutes:30, best:{}, done:{}, songs:{}, log:{}, lastBpm:{} }, JSON.parse(localStorage.getItem(KEY) || "{}"));
+const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+const allLessons = () => LEVELS.flatMap(L => L.lessons.map(l => ({ ...l, level:L.n })));
+const lessonPassed = l => l.ex.every(e => (state.best[e.id] || 0) >= e.target);
+function currentLevel() { for (const L of LEVELS) if (!L.lessons.every(l => state.done[l.id])) return L.n; return 10; }
+function currentLesson() { return allLessons().find(l => !state.done[l.id]); }
+const today = () => new Date().toISOString().slice(0,10);
+function streak() {
+  let s = 0; const d = new Date();
+  if (!state.log[today()]) d.setDate(d.getDate() - 1);
+  while (state.log[d.toISOString().slice(0,10)]) { s++; d.setDate(d.getDate() - 1); }
+  return s;
+}
+
+/* ===================== PARSER TAB ===================== */
+const DUR = { "1":4, "2":2, "4":1, "8":.5, "16":.25 };
+function parse(seq) {
+  return seq.trim().split(/\s+/).map(tok => {
+    const m = tok.match(/^(.+?)\/(16|8|4|2|1)(.*)$/);
+    if (!m) throw new Error("token non valido: " + tok);
+    const [, head, d, mods] = m;
+    const ev = { beats: DUR[d], dur: d, notes: [], pm: mods.includes("pm"), bend: /b/.test(mods), vib: mods.includes("~"),
+                 h: /h/.test(mods), p: /(^|[^m])p/.test(mods.replace("pm","")), acc: mods.includes(">") };
+    if (head === "r") return ev;
+    let pc = head.match(/^PC([65]):(\d+)$/);
+    if (pc) { const s = +pc[1], f = +pc[2]; ev.notes = [[s,f],[s-1,f+2]]; ev.pc = true; return ev; }
+    const body = head.replace(/^\[|\]$/g, "");
+    ev.notes = body.split("+").map(x => x.split(":").map(Number));
+    return ev;
+  });
+}
+function renderTab(ev) {
+  const wrap = document.createElement("div"); wrap.className = "tab";
+  const lbl = document.createElement("div"); lbl.className = "col lbl";
+  lbl.innerHTML = ['<div class="cell meta"> </div>', ...["e","B","G","D","A","E"].map(n => `<div class="cell">${n}|</div>`), '<div class="cell meta"> </div>'].join("");
+  wrap.appendChild(lbl);
+  ev.forEach((e, i) => {
+    const labels = {};
+    e.notes.forEach(([s,f]) => labels[s] = String(f) + (e.bend ? "b" : "") + (e.vib ? "~" : "") + (e.h ? "h" : "") + (e.p ? "p" : ""));
+    const w = Math.max(2, ...Object.values(labels).map(x => x.length)) + 1;
+    const col = document.createElement("div"); col.className = "col"; col.dataset.i = i;
+    let h = `<div class="cell meta">${(e.pm ? "PM" : e.acc ? ">" : "").padEnd(w, " ")}</div>`;
+    for (let s = 1; s <= 6; s++) h += `<div class="cell">${(labels[s] ?? (e.notes.length ? "-" : (s===3?"·":"-"))).padEnd(w, "-")}</div>`;
+    h += `<div class="cell meta">${(e.notes.length ? e.dur : "r" + e.dur).padEnd(w, " ")}</div>`;
+    col.innerHTML = h; wrap.appendChild(col);
+  });
+  return wrap;
+}
+
+/* ===================== AUDIO ===================== */
+let ac, master, drive;
+function audio() {
+  if (ac) return ac;
+  ac = new (window.AudioContext || window.webkitAudioContext)();
+  master = ac.createGain(); master.gain.value = .6; master.connect(ac.destination);
+  const shaper = ac.createWaveShaper(); const k = 40, n = 2048, c = new Float32Array(n);
+  for (let i = 0; i < n; i++) { const x = i * 2 / n - 1; c[i] = (1 + k) * x / (1 + k * Math.abs(x)); }
+  shaper.curve = c; shaper.oversample = "4x";
+  const cab = ac.createBiquadFilter(); cab.type = "lowpass"; cab.frequency.value = 3800;
+  const post = ac.createGain(); post.gain.value = .25;
+  shaper.connect(cab); cab.connect(post); post.connect(master);
+  drive = shaper;
+  return ac;
+}
+const OPEN = { 1:64, 2:59, 3:55, 4:50, 5:45, 6:40 };
+const hz = (s, f) => 440 * Math.pow(2, (OPEN[s] + f - 69) / 12);
+function playEvent(e, t, sec, clean) {
+  e.notes.forEach(([s,f]) => {
+    const o = ac.createOscillator(), g = ac.createGain(), lp = ac.createBiquadFilter();
+    o.type = clean ? "triangle" : "sawtooth";
+    const fr = hz(s, f); o.frequency.setValueAtTime(fr, t);
+    if (e.bend) o.frequency.linearRampToValueAtTime(fr * Math.pow(2, 2/12), t + sec * .4);
+    if (e.vib) { const l = ac.createOscillator(), lg = ac.createGain(); l.frequency.value = 5.5; lg.gain.value = fr * .012; l.connect(lg); lg.connect(o.frequency); l.start(t); l.stop(t + sec); }
+    lp.type = "lowpass"; lp.frequency.value = e.pm ? 700 : (clean ? 3000 : 2400);
+    const len = e.pm ? Math.min(sec, .13) : sec * .95, peak = (clean ? .35 : .5) * (e.acc ? 1.3 : 1) / Math.sqrt(e.notes.length);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + .005);
+    g.gain.exponentialRampToValueAtTime(peak * (clean ? .3 : .6), t + Math.max(.02, len * .7));
+    g.gain.linearRampToValueAtTime(0, t + len);
+    o.connect(lp); lp.connect(g); g.connect(clean ? master : drive);
+    o.start(t); o.stop(t + len + .02);
+  });
+}
+function click(t, accent) {
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = "square"; o.frequency.value = accent ? 2000 : 1400;
+  g.gain.setValueAtTime(accent ? .25 : .15, t); g.gain.exponentialRampToValueAtTime(.001, t + .04);
+  o.connect(g); g.connect(master); o.start(t); o.stop(t + .05);
+}
+
+/* ===================== PLAYER ===================== */
+let active = null;
+function makePlayer(ex, tabEl, onBest) {
+  const ev = parse(ex.seq);
+  const box = document.createElement("div"); box.className = "player";
+  const startBpm = state.lastBpm[ex.id] || ex.start;
+  box.innerHTML = `
+   <div class="row">
+     <button class="btn primary" data-a="play">▶ Suona</button>
+     <span class="bpm"><span data-a="bpm">${startBpm}</span> bpm</span>
+     <button class="btn" data-a="minus">−5</button><button class="btn" data-a="plus">+5</button>
+     <label><input type="checkbox" data-a="sound" checked> chitarra</label>
+     <label><input type="checkbox" data-a="clk" checked> click</label>
+   </div>
+   <div class="row" style="margin-top:8px">
+     <label><input type="checkbox" data-a="trainer"> Allenatore di velocità: +<input type="number" data-a="step" value="2" min="1" max="10"> bpm ogni <input type="number" data-a="every" value="4" min="1" max="16"> giri, fino a <input type="number" data-a="tgt" value="${ex.target}"></label>
+   </div>
+   <div class="row" style="margin-top:8px">
+     <button class="btn" data-a="clean">✓ Pulito a questo tempo</button>
+     <span data-a="status" class="muted"></span>
+   </div>`;
+  const $ = a => box.querySelector(`[data-a="${a}"]`);
+  let bpm = startBpm, timer = null, loops = 0;
+  const setBpm = v => { bpm = Math.max(30, Math.min(260, v)); $("bpm").textContent = bpm; state.lastBpm[ex.id] = bpm; save(); };
+  const showStatus = () => {
+    const b = state.best[ex.id] || 0;
+    $("status").innerHTML = `Record pulito: <b>${b || "–"}</b> · obiettivo <b>${ex.target}</b> ` + (b >= ex.target ? '<span class="ok">✔ raggiunto</span>' : "");
+  };
+  showStatus();
+  const hl = i => { tabEl.querySelectorAll(".col.on").forEach(c => c.classList.remove("on")); if (i >= 0) tabEl.querySelector(`.col[data-i="${i}"]`)?.classList.add("on"); };
+  function stop() { clearTimeout(timer); timer = null; hl(-1); $("play").textContent = "▶ Suona"; if (active === stop) active = null; }
+  function loop(t0) {
+    const spb = 60 / bpm; let t = t0, beat = 0;
+    const totalBeats = ev.reduce((a, e) => a + e.beats, 0);
+    if ($("clk").checked) for (let b = 0; b < Math.ceil(totalBeats); b++) click(t0 + b * spb, b % 4 === 0);
+    ev.forEach((e, i) => {
+      const sec = e.beats * spb;
+      if ($("sound").checked && e.notes.length) playEvent(e, t, sec, ex.clean);
+      const delay = (t - ac.currentTime) * 1000;
+      setTimeout(() => timer && hl(i), Math.max(0, delay));
+      t += sec; beat += e.beats;
+    });
+    const tEnd = t0 + Math.ceil(totalBeats) * spb;
+    timer = setTimeout(() => {
+      if (!timer) return;
+      loops++;
+      if ($("trainer").checked && loops % (+$("every").value || 4) === 0) {
+        const tgt = +$("tgt").value || ex.target;
+        if (bpm < tgt) setBpm(Math.min(tgt, bpm + (+$("step").value || 2)));
+      }
+      loop(tEnd);
+    }, Math.max(0, (tEnd - ac.currentTime - .15) * 1000));
+  }
+  $("play").onclick = () => {
+    if (timer) return stop();
+    if (active) active();
+    audio(); ac.resume(); loops = 0; active = stop;
+    $("play").textContent = "■ Stop";
+    const spb = 60 / bpm, t0 = ac.currentTime + .1;
+    for (let b = 0; b < 4; b++) click(t0 + b * spb, b === 0);   // 4 click di attacco
+    timer = 1; loop(t0 + 4 * spb);
+  };
+  $("minus").onclick = () => setBpm(bpm - 5);
+  $("plus").onclick = () => setBpm(bpm + 5);
+  $("clean").onclick = () => {
+    if (bpm > (state.best[ex.id] || 0)) { state.best[ex.id] = bpm; save(); }
+    showStatus(); renderOggi(); onBest && onBest();
+  };
+  return box;
+}
+
+/* ===================== VISTE ===================== */
+function lessonEl(l, level) {
+  const d = document.createElement("details"); d.className = "lesson";
+  const done = state.done[l.id];
+  d.innerHTML = `<summary>${l.id.toUpperCase()} · ${l.title} ${done ? '<span class="badge ok">completata</span>' : ""}</summary><p>${l.text}</p>`;
+  l.ex.forEach(ex => {
+    const h = document.createElement("div");
+    h.innerHTML = `<b>${ex.name}</b> <span class="muted">· parti da ${ex.start} bpm, obiettivo ${ex.target} bpm${ex.clean ? " · suono pulito" : ""}</span>`;
+    const tab = renderTab(parse(ex.seq));
+    d.append(h, tab, makePlayer(ex, tab, () => refresh()));
+  });
+  const foot = document.createElement("div"); foot.className = "row"; foot.style.marginTop = "10px";
+  const b = document.createElement("button"); b.className = "btn" + (done ? "" : " primary");
+  b.textContent = done ? "Segna come da ripassare" : "Lezione completata";
+  const msg = document.createElement("span"); msg.className = "muted";
+  const refresh = () => {
+    const ok = done || lessonPassed(l);
+    b.disabled = !ok;
+    msg.textContent = ok ? "" : "Si sblocca quando hai il record pulito ≥ obiettivo su tutti gli esercizi.";
+  };
+  refresh();
+  b.onclick = () => { if (done) delete state.done[l.id]; else state.done[l.id] = today(); save(); renderAll(); };
+  foot.append(b, msg); d.appendChild(foot);
+  return d;
+}
+
+function renderCorso() {
+  const v = document.getElementById("v-corso"); v.innerHTML = "";
+  const cur = currentLevel();
+  LEVELS.forEach(L => {
+    const done = L.lessons.every(l => state.done[l.id]);
+    const c = document.createElement("div");
+    c.className = "card level" + (done ? " done" : L.n === cur ? " current" : "");
+    c.innerHTML = `<h2>Livello ${L.n}: ${L.title} ${done ? '<span class="badge ok">fatto</span>' : L.n === cur ? '<span class="badge cur">sei qui</span>' : ""}</h2><p class="muted">${L.intro}</p>`;
+    L.lessons.forEach(l => { const el = lessonEl(l, L.n); if (L.n === cur && l.id === currentLesson()?.id) el.open = true; c.appendChild(el); });
+    v.appendChild(c);
+  });
+  const io = document.createElement("div"); io.className = "card";
+  io.innerHTML = `<h3>Backup dei progressi</h3><div class="row"><button class="btn" id="exp">Esporta</button><button class="btn" id="imp">Importa</button><button class="btn" id="rst">Azzera tutto</button></div><p class="muted">Esporta scarica un file JSON. Importa lo ricarica (utile per passare dal PC al tablet).</p>`;
+  v.appendChild(io);
+  io.querySelector("#exp").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(state)], {type:"application/json"})); a.download = "corso-metal-progressi.json"; a.click(); };
+  io.querySelector("#imp").onclick = () => { const i = document.createElement("input"); i.type = "file"; i.accept = ".json"; i.onchange = async () => { try { Object.assign(state, JSON.parse(await i.files[0].text())); save(); renderAll(); } catch { alert("File non valido"); } }; i.click(); };
+  io.querySelector("#rst").onclick = () => { if (confirm("Cancellare tutti i progressi?")) { localStorage.removeItem(KEY); location.reload(); } };
+}
+
+const secId = (song, s) => song + "::" + s;
+function songSections(s) { return [...s.extra, ...BASE_SECTIONS]; }
+function songProgress(s) { const secs = songSections(s); return secs.filter(x => state.songs[secId(s.t, x)]).length / secs.length; }
+
+function renderBrani() {
+  const v = document.getElementById("v-brani"); v.innerHTML = "";
+  const cur = currentLevel();
+  const top = document.createElement("div"); top.className = "card";
+  top.innerHTML = `<h2>I due album, in ordine di difficoltà</h2>
+   <p class="muted">Il livello indicato è una mia stima: da quel livello del corso la ritmica del brano diventa affrontabile a tempo ridotto. Gli assoli richiedono il livello 9 per tutti. I link portano alla ricerca su Songsterr (tablature con licenza, rallentabili).</p>`;
+  v.appendChild(top);
+  ALBUMS.forEach(A => {
+    const c = document.createElement("div"); c.className = "card";
+    c.innerHTML = `<h2>${A.name}</h2>`;
+    [...A.songs].sort((a,b) => a.lvl - b.lvl).forEach(s => {
+      const el = document.createElement("div"); el.className = "song";
+      const ready = cur >= s.lvl, pct = Math.round(songProgress(s) * 100);
+      el.innerHTML = `<h4>${s.t} <span class="badge ${ready ? "cur" : ""}">ritmica dal liv. ${s.lvl}</span><span class="badge">assoli liv. ${s.solo}</span></h4>
+        <div class="muted">${s.note} · <a href="${SONG_SEARCH(A.artist + " " + s.t)}" target="_blank" rel="noopener">tablatura su Songsterr</a></div>
+        <div class="bar" style="margin:6px 0"><div style="width:${pct}%"></div></div>`;
+      songSections(s).forEach(x => {
+        const id = secId(s.t, x), lab = document.createElement("label");
+        lab.innerHTML = `<input type="checkbox" ${state.songs[id] ? "checked" : ""}> ${x}`;
+        lab.querySelector("input").onchange = ev => { if (ev.target.checked) state.songs[id] = today(); else delete state.songs[id]; save(); renderBrani(); renderOggi(); };
+        el.appendChild(lab);
+      });
+      c.appendChild(el);
+    });
+    v.appendChild(c);
+  });
+}
+
+function nextSong() {
+  const cur = currentLevel();
+  const all = ALBUMS.flatMap(A => A.songs.map(s => ({...s, artist:A.artist})));
+  return all.filter(s => s.lvl <= cur && songProgress(s) < 1).sort((a,b) => a.lvl - b.lvl || songProgress(b) - songProgress(a))[0];
+}
+
+let sessionTimer = null;
+function renderOggi() {
+  const v = document.getElementById("v-oggi"); v.innerHTML = "";
+  const cur = currentLevel(), les = currentLesson(), song = nextSong();
+  const doneCount = allLessons().filter(l => state.done[l.id]).length, total = allLessons().length;
+  const songsDone = ALBUMS.flatMap(A => A.songs).filter(s => songProgress(s) === 1).length;
+  const m = state.minutes;
+  const plan = [
+    { t:"Riscaldamento", min: Math.round(m * .15), d:"Cromatico 1-2-3-4 (lezione 1B) lento, poi qualche minuto di power chord. Spalle e polsi sciolti." },
+    { t:"Tecnica: " + (les ? `lezione ${les.id.toUpperCase()} – ${les.title}` : "ripasso libero"), min: Math.round(m * .45), d: les ? "Allenatore di velocità acceso. Quando 4 giri di fila sono puliti, premi 'Pulito a questo tempo'." : "Hai finito il corso: velocità sugli esercizi del livello 8." },
+    { t:"Brano: " + (song ? `${song.artist} – ${song.t}` : "nessun brano ancora alla tua portata"), min: m - Math.round(m * .15) - Math.round(m * .45), d: song ? "Prossima parte da spuntare: " + (songSections(song).find(x => !state.songs[secId(song.t, x)]) || "") + ". Su Songsterr rallenta al 50–70%." : "Completa il livello 3 per sbloccare i primi brani (Lovedrive, Loving You Sunday Morning, The Thing That Should Not Be)." }
+  ];
+  v.innerHTML = `
+  <div class="card">
+    <h2>Sessione di oggi</h2>
+    <div class="row">Minuti disponibili:
+      <select id="mins">${[15,20,30,45,60].map(x => `<option ${x===m?"selected":""}>${x}</option>`).join("")}</select>
+      <span class="muted">· livello ${cur > 9 ? "completato" : cur} · lezioni ${doneCount}/${total} · brani completi ${songsDone}/16 · serie di giorni: <b>${streak()}</b></span>
+    </div>
+    <div id="phases">${plan.map((p,i) => `<div class="phase" data-i="${i}"><b>${p.min} min · ${p.t}</b><br><span class="muted">${p.d}</span></div>`).join("")}</div>
+    <div class="row" style="margin-top:10px"><button class="btn primary" id="go">Avvia sessione</button><span class="timer" id="clock"></span><button class="btn" id="openLesson">Vai alla lezione</button></div>
+  </div>
+  <div class="card">
+    <h3>Dove sei</h3>
+    <div class="bar"><div style="width:${Math.round(doneCount/total*100)}%"></div></div>
+    <p class="muted">Stima realistica con 30 minuti al giorno costanti (dipende molto da persona e regolarità): primi brani lenti degli Scorpions e The Thing That Should Not Be in 2–4 mesi; tutta la ritmica di Lovedrive in 6–9 mesi; la ritmica di Master of Puppets a velocità piena in 1–2 anni; gli assoli dei due album oltre. Il corso è veloce sulla teoria, non può esserlo sulla velocità della mano destra.</p>
+  </div>`;
+  v.querySelector("#mins").onchange = e => { state.minutes = +e.target.value; save(); renderOggi(); };
+  v.querySelector("#openLesson").onclick = () => show("corso");
+  v.querySelector("#go").onclick = () => runSession(plan);
+}
+function runSession(plan) {
+  if (sessionTimer) { clearInterval(sessionTimer); sessionTimer = null; renderOggi(); return; }
+  const clock = document.getElementById("clock"), go = document.getElementById("go");
+  go.textContent = "Interrompi"; let phase = 0, left = plan[0].min * 60, elapsed = 0;
+  const mark = () => document.querySelectorAll(".phase").forEach(p => p.classList.toggle("now", +p.dataset.i === phase));
+  mark();
+  sessionTimer = setInterval(() => {
+    left--; elapsed++;
+    if (left <= 0) {
+      phase++;
+      try { audio(); ac.resume(); click(ac.currentTime, true); click(ac.currentTime + .2, true); } catch {}
+      if (phase >= plan.length) {
+        clearInterval(sessionTimer); sessionTimer = null;
+        state.log[today()] = (state.log[today()] || 0) + Math.round(elapsed / 60); save();
+        renderOggi(); alert("Sessione finita. Registrata nella serie di giorni."); return;
+      }
+      left = plan[phase].min * 60; mark();
+    }
+    clock.textContent = `${Math.floor(left/60)}:${String(left%60).padStart(2,"0")}`;
+  }, 1000);
+}
+
+function renderAll() { renderOggi(); renderCorso(); renderBrani(); }
+
+function show(name) {
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("active", b.dataset.view === name));
+  document.querySelectorAll("section.view").forEach(s => s.classList.toggle("active", s.id === "v-" + name));
+  if (name !== "corso" && active) active();
+}
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => show(b.dataset.view));
+
+/* ===================== ACCORDATORE ===================== */
+const NAMES = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
+const STRINGS = [[40,"6ª – E grave"],[45,"5ª – A"],[50,"4ª – D"],[55,"3ª – G"],[59,"2ª – B"],[64,"1ª – e acuto"]];
+let tunerOn = false;
+function detect(buf, sr) {
+  let rms = 0; for (const x of buf) rms += x * x; rms = Math.sqrt(rms / buf.length);
+  if (rms < .01) return -1;
+  const n = buf.length, c = new Float32Array(n);
+  for (let lag = 0; lag < n; lag++) { let s = 0; for (let i = 0; i < n - lag; i++) s += buf[i] * buf[i + lag]; c[lag] = s; }
+  let d = 0; while (d < n - 1 && c[d] > c[d + 1]) d++;
+  let maxv = -1, maxp = -1; for (let i = d; i < n; i++) if (c[i] > maxv) { maxv = c[i]; maxp = i; }
+  if (maxp <= 0 || maxp >= n - 1) return -1;
+  const x1 = c[maxp - 1], x2 = c[maxp], x3 = c[maxp + 1], a = (x1 + x3 - 2 * x2) / 2, b = (x3 - x1) / 2;
+  return sr / (a ? maxp - b / (2 * a) : maxp);
+}
+document.getElementById("tunerBtn").onclick = async () => {
+  if (tunerOn) return;
+  try {
+    audio(); await ac.resume();
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation:false, noiseSuppression:false, autoGainControl:false } });
+    const src = ac.createMediaStreamSource(stream), an = ac.createAnalyser(); an.fftSize = 4096; src.connect(an);
+    tunerOn = true; document.getElementById("tunerMsg").textContent = "In ascolto…";
+    const buf = new Float32Array(an.fftSize);
+    (function tick() {
+      an.getFloatTimeDomainData(buf);
+      const f = detect(buf, ac.sampleRate);
+      if (f > 60 && f < 1000) {
+        const midi = 69 + 12 * Math.log2(f / 440), near = Math.round(midi), cents = Math.round((midi - near) * 100);
+        const str = STRINGS.reduce((a, s) => Math.abs(s[0] - midi) < Math.abs(a[0] - midi) ? s : a);
+        document.getElementById("tunerNote").textContent = NAMES[near % 12];
+        document.getElementById("tunerNote").className = "tuner-note " + (Math.abs(cents) <= 5 ? "ok" : "");
+        document.getElementById("tunerNeedle").style.left = `calc(${50 + Math.max(-50, Math.min(50, cents))}% - 3px)`;
+        const off = Math.round((midi - str[0]) * 100);
+        document.getElementById("tunerInfo").textContent = `${f.toFixed(1)} Hz · ${cents > 0 ? "+" : ""}${cents} cent · corda più vicina: ${str[1]} ` + (Math.abs(off) <= 5 ? "✔ intonata" : off > 0 ? "→ allenta" : "→ tira");
+      }
+      requestAnimationFrame(tick);
+    })();
+  } catch (e) { document.getElementById("tunerMsg").textContent = "Microfono non disponibile: " + e.message; }
+};
+
+renderAll();
+</script>
+</body>
+</html>
