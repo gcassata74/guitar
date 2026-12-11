@@ -42,6 +42,14 @@
   .tab .col.on { background: var(--hl); color: var(--accent); }
   .tab .cell { white-space: pre; height: 1.25em; }
   .tab .meta { color: var(--muted); font-size: 12px; }
+  .tab .col.hit { background: #1f3a1f; } .tab .col.warn { background: #4a3d12; } .tab .col.miss { background: #4a1c1c; }
+  .tab .col.on.hit, .tab .col.on.warn, .tab .col.on.miss { outline: 1px solid var(--accent); }
+  .score { margin-top: 8px; min-height: 1.5em; }
+  .meter { height: 18px; background: var(--panel2); border-radius: 9px; overflow: hidden; position: relative; }
+  .meter > div { height: 100%; background: linear-gradient(90deg, var(--ok), var(--accent) 80%, var(--bad)); width: 0; }
+  .dot { display:inline-block; width:16px; height:16px; border-radius:50%; background: var(--panel2); vertical-align: middle; }
+  .dot.on { background: var(--accent); }
+  ol li { margin: 4px 0; }
   .player { border-top: 1px dashed var(--line); padding-top: 10px; margin-top: 6px; }
   .bpm { font-size: 22px; font-weight: 700; min-width: 90px; display: inline-block; }
   .ok { color: var(--ok); } .bad { color: var(--bad); }
@@ -69,6 +77,7 @@
     <button data-view="oggi" class="active">Oggi</button>
     <button data-view="corso">Corso</button>
     <button data-view="brani">Brani</button>
+    <button data-view="chitarra">Chitarra (iRig)</button>
     <button data-view="accordatore">Accordatore</button>
     <button data-view="info">Come funziona</button>
   </nav>
@@ -78,6 +87,39 @@
 <section class="view active" id="v-oggi"></section>
 <section class="view" id="v-corso"></section>
 <section class="view" id="v-brani"></section>
+
+<section class="view" id="v-chitarra">
+  <div class="card">
+    <h2>Collega la chitarra (Mac + iRig + GarageBand)</h2>
+    <ol>
+      <li>Collega l'iRig al Mac e la chitarra all'iRig.</li>
+      <li><b>GarageBand</b>: Preferenze → Audio/MIDI → <i>Dispositivo di ingresso</i> = iRig. Crea una traccia <i>Chitarra elettrica</i>, scegli un amplificatore e attiva il <b>monitoraggio</b> (icona ad arco sulla traccia): così ti senti con il suono distorto. Abbassa il volume del Mac se senti rientri.</li>
+      <li>Apri questa pagina in <b>Google Chrome</b> (consigliato; Safari può bloccare l'ingresso audio sui file locali). Premi <b>Attiva ingresso</b> qui sotto e consenti l'accesso al microfono.</li>
+      <li>Nel menu scegli l'<b>iRig</b> (es. "iRig HD"; con l'iRig analogico col jack delle cuffie compare come "Microfono esterno").</li>
+      <li>Suona: la barra del livello si deve muovere e il pallino si accende a ogni pennata. Se non si accende, alza la <b>sensibilità</b>; se si accende da solo, abbassala.</li>
+      <li>Fai la <b>calibrazione della latenza</b> una volta sola (rifalla se cambi computer o interfaccia).</li>
+    </ol>
+    <p class="muted">Il browser legge il segnale pulito dell'iRig in parallelo a GarageBand: tu senti l'amplificatore di GarageBand, la pagina sente le note. Il browser non fa uscire il suono della tua chitarra, solo click ed esempi.</p>
+    <div class="row"><button class="btn primary" id="inBtn">Attiva ingresso</button><select id="inSel"><option value="">(prima attiva l'ingresso)</option></select><span id="inMsg" class="muted"></span></div>
+    <div class="row" style="margin-top:12px"><span style="width:90px">Livello</span><div class="meter" style="flex:1"><div id="inMeter"></div></div><span class="dot" id="inDot" title="pennata rilevata"></span></div>
+    <div class="row" style="margin-top:12px"><span style="width:90px">Sensibilità</span><input type="range" id="inSens" min="1" max="10" step="1" style="flex:1"><span id="inSensV"></span></div>
+  </div>
+  <div class="card">
+    <h3>Calibrazione della latenza</h3>
+    <p>Tra iRig, Mac e browser il suono arriva con un piccolo ritardo. Per misurarlo: smorza le corde con la mano sinistra appoggiata e dai una <b>pennata secca su ogni click</b>. Sono 4 click di attacco e poi 8 da suonare.</p>
+    <div class="row"><button class="btn primary" id="calBtn">Calibra</button><span>Latenza attuale: <b id="latV"></b> ms</span><span id="calMsg" class="muted"></span></div>
+  </div>
+  <div class="card">
+    <h3>Cosa succede negli esercizi con "Ascoltami"</h3>
+    <ul>
+      <li>A ogni giro la tablatura si colora: <span style="background:#1f3a1f;padding:0 6px">verde</span> nota giusta e a tempo, <span style="background:#4a3d12;padding:0 6px">giallo</span> nota giusta ma fuori tempo, <span style="background:#4a1c1c;padding:0 6px">rosso</span> mancata o sbagliata.</li>
+      <li>Sotto vedi il punteggio del giro e se sei in anticipo o in ritardo (in millisecondi).</li>
+      <li>Un giro è <b>pulito</b> se almeno il 90% delle note è giusto e a tempo. Dopo <b>4 giri puliti di fila</b> il record viene salvato da solo.</li>
+      <li>Con l'allenatore di velocità acceso, il tempo sale solo dopo N giri puliti di fila: non si accelera finché non suoni pulito.</li>
+      <li>Limiti onesti: la nota la riconosco a livello di nome (E, G, A…), non di ottava; negli accordi controllo che suoni la fondamentale o la quinta; le note in hammer-on/pull-off non hanno pennata e non vengono valutate; i bending li accetto sia sulla nota di partenza sia su quella di arrivo. Il controllo vero sul suono resta il tuo orecchio.</li>
+    </ul>
+  </div>
+</section>
 
 <section class="view" id="v-accordatore">
   <div class="card">
@@ -95,7 +137,8 @@
     <h2>Come funziona il corso</h2>
     <ul>
       <li><b>9 livelli</b>, ognuno con 2–3 lezioni. Ogni lezione ha esercizi con la tablatura, un <b>player</b> che te li fa sentire e un <b>metronomo che accelera da solo</b> (allenatore di velocità).</li>
-      <li>Una lezione è superata quando hai suonato <b>pulito</b> ogni esercizio al tempo obiettivo. Pulito vuol dire: niente note sporche, a tempo, per 4 ripetizioni di fila. Lì premi <b>"Pulito a questo tempo"</b>.</li>
+      <li><b>Ascolto della chitarra</b>: con l'iRig collegato (pagina <b>Chitarra</b>) e la casella <b>Ascoltami</b> accesa, la pagina sente cosa suoni, colora la tablatura nota per nota e misura il tuo timing. Dopo 4 giri puliti salva il record da sola.</li>
+      <li>Una lezione è superata quando hai suonato <b>pulito</b> ogni esercizio al tempo obiettivo. Pulito vuol dire: niente note sporche, a tempo, per 4 ripetizioni di fila. Con l'ascolto attivo lo decide la pagina, altrimenti premi tu <b>"Pulito a questo tempo"</b>.</li>
       <li>La pagina <b>Oggi</b> ti prepara la sessione del giorno in base ai minuti che hai: riscaldamento, tecnica e brano.</li>
       <li>La pagina <b>Brani</b> mette in ordine di difficoltà le 16 canzoni dei due album. Per ogni brano ti dice da che livello conviene attaccarlo e ti fa spuntare le parti imparate.</li>
       <li>I progressi restano salvati in questo browser (localStorage). Se cambi browser o cancelli i dati, si azzerano: usa <b>Esporta/Importa</b> in fondo alla pagina Corso.</li>
@@ -269,6 +312,7 @@ const BASE_SECTIONS = ["Riff principale a metà velocità", "Strofa e ritornello
 /* ===================== STATO ===================== */
 const KEY = "corsoMetal.v1";
 const state = Object.assign({ minutes:30, best:{}, done:{}, songs:{}, log:{}, lastBpm:{} }, JSON.parse(localStorage.getItem(KEY) || "{}"));
+state.input = Object.assign({ deviceId:"", label:"", latency:0, sens:5, listen:false }, state.input || {});
 const save = () => localStorage.setItem(KEY, JSON.stringify(state));
 const allLessons = () => LEVELS.flatMap(L => L.lessons.map(l => ({ ...l, level:L.n })));
 const lessonPassed = l => l.ex.every(e => (state.best[e.id] || 0) >= e.target);
@@ -357,6 +401,51 @@ function click(t, accent) {
   o.connect(g); g.connect(master); o.start(t); o.stop(t + .05);
 }
 
+/* ===================== INGRESSO CHITARRA (iRig) ===================== */
+/* Legge il segnale della chitarra, trova gli attacchi delle note (onset) e la loro altezza.
+   Tempi espressi nell'orologio dell'AudioContext, lo stesso del metronomo. */
+const IN = { stream:null, an:null, proc:null, sr:48000, ring:new Float32Array(1 << 17), n:0,
+             slow:0, lastOnset:-1, pending:[], listeners:new Set(), rms:0, flash:0 };
+const MASK = (1 << 17) - 1, PITCH_WIN = 2048;
+const sensThr = () => .02 / Math.pow(1.6, (state.input.sens || 5) - 1);
+async function openInput(deviceId) {
+  audio(); await ac.resume();
+  if (IN.stream) { IN.stream.getTracks().forEach(t => t.stop()); try { IN.src.disconnect(); IN.proc.disconnect(); } catch {} }
+  const c = { echoCancellation:false, noiseSuppression:false, autoGainControl:false };
+  if (deviceId) c.deviceId = { exact: deviceId };
+  try { IN.stream = await navigator.mediaDevices.getUserMedia({ audio: c }); }
+  catch (e) { if (!deviceId) throw e; return openInput(""); }      // dispositivo salvato non più presente
+  IN.src = ac.createMediaStreamSource(IN.stream);
+  IN.an = ac.createAnalyser(); IN.an.fftSize = 4096; IN.src.connect(IN.an);
+  IN.proc = ac.createScriptProcessor(1024, 1, 1); IN.src.connect(IN.proc);
+  const mute = ac.createGain(); mute.gain.value = 0; IN.proc.connect(mute); mute.connect(ac.destination);
+  IN.sr = ac.sampleRate; IN.n = 0; IN.pending = [];
+  IN.proc.onaudioprocess = e => processInput(e.inputBuffer.getChannelData(0), e.playbackTime);
+  const tr = IN.stream.getAudioTracks()[0];
+  state.input.deviceId = tr.getSettings().deviceId || deviceId || ""; state.input.label = tr.label; save();
+  return tr.label;
+}
+function processInput(buf, playbackTime) {
+  const sr = IN.sr, start = playbackTime - buf.length / sr, F = 128, thr = sensThr();
+  for (let i = 0; i < buf.length; i += F) {
+    let s = 0;
+    for (let j = i; j < i + F; j++) { const x = buf[j]; s += x * x; IN.ring[(IN.n + j) & MASK] = x; }
+    const r = Math.sqrt(s / F), t = start + i / sr;
+    if (r > thr && r > IN.slow * 2.2 && t - IN.lastOnset > .05) { IN.lastOnset = t; IN.flash = 1; IN.pending.push({ t, idx: IN.n + i }); }
+    IN.slow = IN.slow * .9 + r * .1;
+    IN.rms = Math.max(r, IN.rms * .97);
+  }
+  IN.n += buf.length;
+  const off = Math.round(.02 * sr);                                  // salta il transiente della pennata
+  while (IN.pending.length && IN.n - IN.pending[0].idx > off + PITCH_WIN) {
+    const o = IN.pending.shift(), w = new Float32Array(PITCH_WIN);
+    for (let k = 0; k < PITCH_WIN; k++) w[k] = IN.ring[(o.idx + off + k) & MASK];
+    o.f = detect(w, sr, Math.floor(sr / 38));
+    IN.listeners.forEach(fn => fn(o));
+  }
+}
+const pcOf = f => f > 0 ? ((Math.round(69 + 12 * Math.log2(f / 440)) % 12) + 12) % 12 : -1;
+
 /* ===================== PLAYER ===================== */
 let active = null;
 function makePlayer(ex, tabEl, onBest) {
@@ -368,63 +457,114 @@ function makePlayer(ex, tabEl, onBest) {
      <button class="btn primary" data-a="play">▶ Suona</button>
      <span class="bpm"><span data-a="bpm">${startBpm}</span> bpm</span>
      <button class="btn" data-a="minus">−5</button><button class="btn" data-a="plus">+5</button>
-     <label><input type="checkbox" data-a="sound" checked> chitarra</label>
+     <label><input type="checkbox" data-a="listen" ${state.input.listen ? "checked" : ""}> 🎸 <b>Ascoltami</b> (iRig)</label>
+     <label><input type="checkbox" data-a="sound" ${state.input.listen ? "" : "checked"}> esempio</label>
      <label><input type="checkbox" data-a="clk" checked> click</label>
    </div>
    <div class="row" style="margin-top:8px">
-     <label><input type="checkbox" data-a="trainer"> Allenatore di velocità: +<input type="number" data-a="step" value="2" min="1" max="10"> bpm ogni <input type="number" data-a="every" value="4" min="1" max="16"> giri, fino a <input type="number" data-a="tgt" value="${ex.target}"></label>
+     <label><input type="checkbox" data-a="trainer"> Allenatore di velocità: +<input type="number" data-a="step" value="2" min="1" max="10"> bpm ogni <input type="number" data-a="every" value="4" min="1" max="16"> giri <span data-a="trmode" class="muted"></span>, fino a <input type="number" data-a="tgt" value="${ex.target}"></label>
    </div>
+   <div data-a="score" class="score"></div>
    <div class="row" style="margin-top:8px">
      <button class="btn" data-a="clean">✓ Pulito a questo tempo</button>
      <span data-a="status" class="muted"></span>
    </div>`;
   const $ = a => box.querySelector(`[data-a="${a}"]`);
-  let bpm = startBpm, timer = null, loops = 0;
+  let bpm = startBpm, timer = null, loops = 0, cleanRun = 0, onsets = [], listener = null;
+  const listening = () => $("listen").checked;
+  const trMode = () => $("trmode").textContent = listening() ? "puliti di fila" : "";
+  trMode();
   const setBpm = v => { bpm = Math.max(30, Math.min(260, v)); $("bpm").textContent = bpm; state.lastBpm[ex.id] = bpm; save(); };
   const showStatus = () => {
     const b = state.best[ex.id] || 0;
     $("status").innerHTML = `Record pulito: <b>${b || "–"}</b> · obiettivo <b>${ex.target}</b> ` + (b >= ex.target ? '<span class="ok">✔ raggiunto</span>' : "");
   };
   showStatus();
+  const saveBest = () => { if (bpm > (state.best[ex.id] || 0)) { state.best[ex.id] = bpm; save(); } showStatus(); renderOggi(); onBest && onBest(); };
+  const cols = () => tabEl.querySelectorAll(".col[data-i]");
   const hl = i => { tabEl.querySelectorAll(".col.on").forEach(c => c.classList.remove("on")); if (i >= 0) tabEl.querySelector(`.col[data-i="${i}"]`)?.classList.add("on"); };
-  function stop() { clearTimeout(timer); timer = null; hl(-1); $("play").textContent = "▶ Suona"; if (active === stop) active = null; }
+  const clearMarks = () => cols().forEach(c => c.classList.remove("hit", "warn", "miss"));
+  function stop() {
+    clearTimeout(timer); timer = null; hl(-1); $("play").textContent = "▶ Suona";
+    if (listener) { IN.listeners.delete(listener); listener = null; }
+    if (active === stop) active = null;
+  }
+  /* Confronta le note previste in un giro con quello che è arrivato dall'iRig */
+  function evaluate(sched) {
+    const lat = (state.input.latency || 0) / 1000, used = new Set();
+    let ok = 0, scored = 0, dts = [];
+    clearMarks();
+    sched.forEach(n => {
+      if (n.skip) return;
+      scored++;
+      const win = Math.min(.12, n.gap * .45), tolT = Math.min(.06, Math.max(.025, n.sec * .3));
+      let best = null;
+      onsets.forEach((o, k) => { if (used.has(k)) return; const dt = o.t - lat - n.t; if (Math.abs(dt) <= win && (!best || Math.abs(dt) < Math.abs(best.dt))) best = { k, dt, o }; });
+      const col = tabEl.querySelector(`.col[data-i="${n.i}"]`);
+      if (!best) { col?.classList.add("miss"); return; }
+      used.add(best.k); dts.push(best.dt);
+      const pc = pcOf(best.o.f), rightNote = pc < 0 || n.pcs.includes(pc);
+      if (rightNote && Math.abs(best.dt) <= tolT) { ok++; col?.classList.add("hit"); }
+      else col?.classList.add(rightNote ? "warn" : "miss");
+    });
+    const extra = onsets.filter((o, k) => !used.has(k) && o.t - lat >= sched.t0 - .05 && o.t - lat < sched.tEnd - .05).length;
+    const avg = dts.length ? Math.round(dts.reduce((a, b) => a + b, 0) / dts.length * 1000) : 0;
+    const clean = scored > 0 && ok / scored >= .9 && extra <= 1;
+    cleanRun = clean ? cleanRun + 1 : 0;
+    $("score").innerHTML = `Giro ${loops}: <b class="${clean ? "ok" : "bad"}">${ok}/${scored}</b> note giuste e a tempo · ` +
+      (dts.length ? `timing medio <b>${avg > 0 ? "+" : ""}${avg} ms</b> ${Math.abs(avg) < 10 ? "(centrato)" : avg > 0 ? "(in ritardo)" : "(in anticipo)"}` : "nessuna nota sentita: controlla l'ingresso nella pagina Chitarra") +
+      (extra ? ` · ${extra} note in più` : "") + ` · giri puliti di fila: <b>${cleanRun}</b>/4`;
+    if (cleanRun >= 4 && bpm > (state.best[ex.id] || 0)) { saveBest(); $("score").innerHTML += ` · <span class="ok">✔ record pulito salvato a ${bpm} bpm</span>`; }
+    return clean;
+  }
   function loop(t0) {
-    const spb = 60 / bpm; let t = t0, beat = 0;
-    const totalBeats = ev.reduce((a, e) => a + e.beats, 0);
+    const spb = 60 / bpm; let t = t0;
+    const totalBeats = ev.reduce((a, e) => a + e.beats, 0), tEnd = t0 + Math.ceil(totalBeats) * spb;
     if ($("clk").checked) for (let b = 0; b < Math.ceil(totalBeats); b++) click(t0 + b * spb, b % 4 === 0);
+    const sched = []; sched.t0 = t0; sched.tEnd = tEnd;
     ev.forEach((e, i) => {
       const sec = e.beats * spb;
       if ($("sound").checked && e.notes.length) playEvent(e, t, sec, ex.clean);
+      if (e.notes.length) {
+        const prev = ev[i - 1], pcs = new Set();
+        e.notes.forEach(([s, f]) => { const m = OPEN[s] + f; pcs.add(m % 12); if (e.bend) pcs.add((m + 2) % 12); });
+        sched.push({ t, i, sec, pcs: [...pcs], skip: !!(prev && (prev.h || prev.p)) });   // le note in legato non hanno pennata
+      }
       const delay = (t - ac.currentTime) * 1000;
       setTimeout(() => timer && hl(i), Math.max(0, delay));
-      t += sec; beat += e.beats;
+      t += sec;
     });
-    const tEnd = t0 + Math.ceil(totalBeats) * spb;
+    sched.forEach((n, k) => n.gap = Math.min(k ? n.t - sched[k - 1].t : 1, k < sched.length - 1 ? sched[k + 1].t - n.t : 1));
+    if (listening()) setTimeout(() => { if (timer) { const c = evaluate(sched); if (c && $("trainer").checked && cleanRun >= (+$("every").value || 4)) { cleanRun = 0; const tgt = +$("tgt").value || ex.target; if (bpm < tgt) setBpm(Math.min(tgt, bpm + (+$("step").value || 2))); } onsets = onsets.filter(o => o.t > tEnd - .2); } },
+      Math.max(0, (tEnd + .25 + (state.input.latency || 0) / 1000 - ac.currentTime) * 1000));
     timer = setTimeout(() => {
       if (!timer) return;
       loops++;
-      if ($("trainer").checked && loops % (+$("every").value || 4) === 0) {
+      if (!listening() && $("trainer").checked && loops % (+$("every").value || 4) === 0) {
         const tgt = +$("tgt").value || ex.target;
         if (bpm < tgt) setBpm(Math.min(tgt, bpm + (+$("step").value || 2)));
       }
       loop(tEnd);
     }, Math.max(0, (tEnd - ac.currentTime - .15) * 1000));
   }
-  $("play").onclick = () => {
+  $("play").onclick = async () => {
     if (timer) return stop();
     if (active) active();
-    audio(); ac.resume(); loops = 0; active = stop;
+    audio(); await ac.resume(); loops = 0; cleanRun = 0; onsets = []; clearMarks(); $("score").textContent = "";
+    if (listening()) {
+      if (!IN.stream) { try { await openInput(state.input.deviceId); } catch (e) { $("score").innerHTML = `<span class="bad">Ingresso non disponibile (${e.message}). Vai nella pagina <b>Chitarra</b>.</span>`; return; } }
+      listener = o => onsets.push(o); IN.listeners.add(listener);
+    }
+    active = stop;
     $("play").textContent = "■ Stop";
     const spb = 60 / bpm, t0 = ac.currentTime + .1;
     for (let b = 0; b < 4; b++) click(t0 + b * spb, b === 0);   // 4 click di attacco
     timer = 1; loop(t0 + 4 * spb);
   };
+  $("listen").onchange = () => { state.input.listen = listening(); save(); if (listening()) $("sound").checked = false; trMode(); };
   $("minus").onclick = () => setBpm(bpm - 5);
   $("plus").onclick = () => setBpm(bpm + 5);
-  $("clean").onclick = () => {
-    if (bpm > (state.best[ex.id] || 0)) { state.best[ex.id] = bpm; save(); }
-    showStatus(); renderOggi(); onBest && onBest();
-  };
+  $("clean").onclick = saveBest;
   return box;
 }
 
@@ -577,28 +717,26 @@ document.querySelectorAll("nav button").forEach(b => b.onclick = () => show(b.da
 const NAMES = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
 const STRINGS = [[40,"6ª – E grave"],[45,"5ª – A"],[50,"4ª – D"],[55,"3ª – G"],[59,"2ª – B"],[64,"1ª – e acuto"]];
 let tunerOn = false;
-function detect(buf, sr) {
+function detect(buf, sr, maxLag) {
   let rms = 0; for (const x of buf) rms += x * x; rms = Math.sqrt(rms / buf.length);
   if (rms < .01) return -1;
-  const n = buf.length, c = new Float32Array(n);
-  for (let lag = 0; lag < n; lag++) { let s = 0; for (let i = 0; i < n - lag; i++) s += buf[i] * buf[i + lag]; c[lag] = s; }
-  let d = 0; while (d < n - 1 && c[d] > c[d + 1]) d++;
-  let maxv = -1, maxp = -1; for (let i = d; i < n; i++) if (c[i] > maxv) { maxv = c[i]; maxp = i; }
-  if (maxp <= 0 || maxp >= n - 1) return -1;
+  const n = buf.length, L = Math.min(n, maxLag || n), c = new Float32Array(L);
+  for (let lag = 0; lag < L; lag++) { let s = 0; for (let i = 0; i < n - lag; i++) s += buf[i] * buf[i + lag]; c[lag] = s; }
+  let d = 0; while (d < L - 1 && c[d] > c[d + 1]) d++;
+  let maxv = -1, maxp = -1; for (let i = d; i < L; i++) if (c[i] > maxv) { maxv = c[i]; maxp = i; }
+  if (maxp <= 0 || maxp >= L - 1) return -1;
   const x1 = c[maxp - 1], x2 = c[maxp], x3 = c[maxp + 1], a = (x1 + x3 - 2 * x2) / 2, b = (x3 - x1) / 2;
   return sr / (a ? maxp - b / (2 * a) : maxp);
 }
 document.getElementById("tunerBtn").onclick = async () => {
   if (tunerOn) return;
   try {
-    audio(); await ac.resume();
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation:false, noiseSuppression:false, autoGainControl:false } });
-    const src = ac.createMediaStreamSource(stream), an = ac.createAnalyser(); an.fftSize = 4096; src.connect(an);
-    tunerOn = true; document.getElementById("tunerMsg").textContent = "In ascolto…";
-    const buf = new Float32Array(an.fftSize);
+    if (!IN.stream) await openInput(state.input.deviceId);
+    tunerOn = true; document.getElementById("tunerMsg").textContent = "In ascolto da: " + (state.input.label || "ingresso predefinito");
+    const an = IN.an, buf = new Float32Array(an.fftSize);
     (function tick() {
       an.getFloatTimeDomainData(buf);
-      const f = detect(buf, ac.sampleRate);
+      const f = detect(buf, ac.sampleRate, Math.floor(ac.sampleRate / 60));
       if (f > 60 && f < 1000) {
         const midi = 69 + 12 * Math.log2(f / 440), near = Math.round(midi), cents = Math.round((midi - near) * 100);
         const str = STRINGS.reduce((a, s) => Math.abs(s[0] - midi) < Math.abs(a[0] - midi) ? s : a);
@@ -610,7 +748,52 @@ document.getElementById("tunerBtn").onclick = async () => {
       }
       requestAnimationFrame(tick);
     })();
-  } catch (e) { document.getElementById("tunerMsg").textContent = "Microfono non disponibile: " + e.message; }
+  } catch (e) { document.getElementById("tunerMsg").textContent = "Ingresso non disponibile: " + e.message; }
+};
+
+/* ===================== PAGINA CHITARRA ===================== */
+async function fillDevices() {
+  const sel = document.getElementById("inSel");
+  const devs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === "audioinput");
+  sel.innerHTML = devs.map(d => `<option value="${d.deviceId}" ${d.deviceId === state.input.deviceId ? "selected" : ""}>${d.label || "Ingresso " + d.deviceId.slice(0, 6)}</option>`).join("");
+}
+document.getElementById("inBtn").onclick = async () => {
+  const msg = document.getElementById("inMsg");
+  try { const label = await openInput(state.input.deviceId); msg.textContent = "Attivo: " + label; await fillDevices(); }
+  catch (e) { msg.textContent = "Errore: " + e.message; }
+};
+document.getElementById("inSel").onchange = async e => {
+  const msg = document.getElementById("inMsg");
+  try { msg.textContent = "Attivo: " + await openInput(e.target.value); } catch (err) { msg.textContent = "Errore: " + err.message; }
+};
+const sensEl = document.getElementById("inSens");
+sensEl.value = state.input.sens; document.getElementById("inSensV").textContent = state.input.sens;
+sensEl.oninput = () => { state.input.sens = +sensEl.value; document.getElementById("inSensV").textContent = sensEl.value; save(); };
+document.getElementById("latV").textContent = state.input.latency;
+(function meter() {
+  const db = IN.rms > 0 ? 20 * Math.log10(IN.rms) : -100;
+  document.getElementById("inMeter").style.width = Math.max(0, Math.min(100, (db + 60) / 60 * 100)) + "%";
+  document.getElementById("inDot").classList.toggle("on", IN.flash > .1);
+  IN.flash *= .85;
+  requestAnimationFrame(meter);
+})();
+document.getElementById("calBtn").onclick = async () => {
+  const msg = document.getElementById("calMsg");
+  try { if (!IN.stream) await openInput(state.input.deviceId); } catch (e) { msg.textContent = "Attiva prima l'ingresso: " + e.message; return; }
+  if (active) active();
+  const spb = 60 / 90, t0 = ac.currentTime + .2, clicks = [], got = [];
+  for (let b = 0; b < 12; b++) { click(t0 + b * spb, b % 4 === 0); if (b >= 4) clicks.push(t0 + b * spb); }
+  const fn = o => got.push(o.t); IN.listeners.add(fn);
+  msg.textContent = "Ascolto… pennata secca su ogni click dopo i primi 4.";
+  setTimeout(() => {
+    IN.listeners.delete(fn);
+    const d = clicks.map(c => { const near = got.filter(t => t > c - .1 && t < c + .35).sort((a, b) => Math.abs(a - c) - Math.abs(b - c))[0]; return near === undefined ? null : near - c; }).filter(x => x !== null).sort((a, b) => a - b);
+    if (d.length < 5) { msg.textContent = `Ho sentito solo ${d.length} pennate su 8. Controlla livello e sensibilità e riprova.`; return; }
+    const med = Math.round(d[Math.floor(d.length / 2)] * 1000);
+    state.input.latency = Math.max(0, med); save();
+    document.getElementById("latV").textContent = state.input.latency;
+    msg.textContent = `Fatto: ${d.length}/8 pennate, latenza ${state.input.latency} ms.`;
+  }, (12 * spb + .8) * 1000);
 };
 
 renderAll();
