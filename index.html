@@ -50,6 +50,18 @@
   .dot { display:inline-block; width:16px; height:16px; border-radius:50%; background: var(--panel2); vertical-align: middle; }
   .dot.on { background: var(--accent); }
   ol li { margin: 4px 0; }
+  #atWrap { background: #fff; color: #000; border-radius: 6px; height: 65vh; overflow: auto; position: relative; }
+  #atWrap .at-cursor-bar { background: rgba(224,165,38,.18); }
+  #atWrap .at-cursor-beat { background: rgba(224,165,38,.9); width: 3px; }
+  #atWrap .at-selection div { background: rgba(224,165,38,.25); }
+  #atWrap .at-highlight * { fill: #c47f00; stroke: #c47f00; }
+  .secs button { margin: 3px; }
+  .secs button.sel { background: var(--accent); color: #111; }
+  .dots { display: flex; flex-wrap: wrap; gap: 3px; margin: 6px 0; min-height: 12px; }
+  .dots i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .dots i.hit { background: var(--ok); } .dots i.warn { background: var(--accent); } .dots i.miss { background: var(--bad); }
+  .libitem { display: flex; gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); }
+  .libitem span { flex: 1; }
   .player { border-top: 1px dashed var(--line); padding-top: 10px; margin-top: 6px; }
   .bpm { font-size: 22px; font-weight: 700; min-width: 90px; display: inline-block; }
   .ok { color: var(--ok); } .bad { color: var(--bad); }
@@ -66,7 +78,6 @@
   .phase { padding: 8px 12px; border-radius: 6px; background: var(--panel2); margin: 6px 0; }
   .phase.now { background: var(--hl); border: 1px solid var(--accent); }
   .timer { font-size: 40px; font-weight: 800; }
-  svg text { fill: var(--text); font: 12px system-ui; }
   a { color: var(--accent); }
 </style>
 </head>
@@ -77,6 +88,7 @@
     <button data-view="oggi" class="active">Oggi</button>
     <button data-view="corso">Corso</button>
     <button data-view="brani">Brani</button>
+    <button data-view="tab">Tablature</button>
     <button data-view="chitarra">Chitarra (iRig)</button>
     <button data-view="accordatore">Accordatore</button>
     <button data-view="info">Come funziona</button>
@@ -87,6 +99,36 @@
 <section class="view active" id="v-oggi"></section>
 <section class="view" id="v-corso"></section>
 <section class="view" id="v-brani"></section>
+
+<section class="view" id="v-tab">
+  <div class="card">
+    <h2>Le tue tablature (Guitar Pro)</h2>
+    <p class="muted">Importa file Guitar Pro (.gp, .gp3, .gp4, .gp5, .gpx) o MusicXML che hai scaricato tu, per esempio da Ultimate Guitar. Restano salvati solo in questo browser, sul tuo Mac: nessuno li vede.</p>
+    <div class="row"><button class="btn primary" id="tabImport">Importa file…</button><span id="tabMsg" class="muted"></span></div>
+    <div id="tabLib" style="margin-top:10px"></div>
+  </div>
+  <div class="card" id="tabPlayer" style="display:none">
+    <h2 id="tabTitle"></h2>
+    <div class="row">
+      <label>Traccia <select id="tabTrack"></select></label>
+      <button class="btn primary" id="tabPlay">▶ Suona</button>
+      <button class="btn" id="tabStop">■</button>
+      <label>Velocità <select id="tabSpeed"></select></label>
+      <label><input type="checkbox" id="tabLoop" checked> ripeti</label>
+      <label><input type="checkbox" id="tabCount" checked> attacco</label>
+      <label><input type="checkbox" id="tabMetro"> metronomo</label>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <label><input type="checkbox" id="tabMine"> <b>Suono io</b> (spegne questa traccia, il resto della band suona)</label>
+      <label><input type="checkbox" id="tabListen"> 🎸 <b>Ascoltami</b> (iRig)</label>
+    </div>
+    <div style="margin-top:8px"><b>Sezioni</b> <span class="muted">(clic per ripeterne una; puoi anche trascinare il mouse sulla tablatura per scegliere le battute)</span>
+      <div class="secs" id="tabSecs"></div></div>
+    <div id="tabScore" class="score"></div>
+    <div class="dots" id="tabDots"></div>
+    <div id="atWrap"><div id="at"></div></div>
+  </div>
+</section>
 
 <section class="view" id="v-chitarra">
   <div class="card">
@@ -143,8 +185,8 @@
       <li>La pagina <b>Brani</b> mette in ordine di difficoltà le 16 canzoni dei due album. Per ogni brano ti dice da che livello conviene attaccarlo e ti fa spuntare le parti imparate.</li>
       <li>I progressi restano salvati in questo browser (localStorage). Se cambi browser o cancelli i dati, si azzerano: usa <b>Esporta/Importa</b> in fondo alla pagina Corso.</li>
     </ul>
-    <h3>Perché niente tablature dei brani qui dentro</h3>
-    <p>Le tablature di Metallica e Scorpions sono protette da copyright, quindi non le ho trascritte. Gli esercizi del corso sono riff originali che allenano le stesse tecniche. Per i brani veri ogni scheda ha il link di ricerca su <b>Songsterr</b>, che ha tablature con licenza e la riproduzione rallentabile. In alternativa ci sono i libri di tablature ufficiali (Hal Leonard, serie "Guitar Recorded Versions").</p>
+    <h3>Le tablature dei brani</h3>
+    <p>Le tablature di Metallica e Scorpions sono protette da copyright, quindi non le ho trascritte. Gli esercizi del corso sono riff originali che allenano le stesse tecniche. Per i brani veri: scarica i file <b>Guitar Pro</b> che preferisci (per esempio da Ultimate Guitar) e importali nella pagina <b>Tablature</b>. Lì li vedi, li senti con la band, li rallenti, ripeti una sezione alla volta e, con l'iRig, la pagina ti ascolta e ti dà il punteggio. Restano solo sul tuo Mac. Le tablature di Songsterr si guardano dai link nella pagina Brani, ma Songsterr non permette di scaricarle.</p>
     <h3>Tre regole per non farsi male (a qualunque età)</h3>
     <ul>
       <li>Il riff di <i>Master of Puppets</i> e quelli di <i>Battery</i> e <i>Damage, Inc.</i> si suonano quasi tutti di sola pennata in giù, a velocità molto alta. È lo sforzo più duro per l'avambraccio. <b>Se senti dolore (non fatica, dolore) ti fermi</b> e riprendi il giorno dopo.</li>
@@ -631,8 +673,9 @@ function renderBrani() {
       const el = document.createElement("div"); el.className = "song";
       const ready = cur >= s.lvl, pct = Math.round(songProgress(s) * 100);
       el.innerHTML = `<h4>${s.t} <span class="badge ${ready ? "cur" : ""}">ritmica dal liv. ${s.lvl}</span><span class="badge">assoli liv. ${s.solo}</span></h4>
-        <div class="muted">${s.note} · <a href="${SONG_SEARCH(A.artist + " " + s.t)}" target="_blank" rel="noopener">tablatura su Songsterr</a></div>
+        <div class="muted">${s.note} · <a href="${SONG_SEARCH(A.artist + " " + s.t)}" target="_blank" rel="noopener">tablatura su Songsterr</a>${typeof tabFor === "function" && tabFor(s.t) ? ` · <a href="#" data-open="${tabFor(s.t).id}">▶ apri la tua tablatura</a>` : ""}</div>
         <div class="bar" style="margin:6px 0"><div style="width:${pct}%"></div></div>`;
+      el.querySelector("[data-open]")?.addEventListener("click", ev => { ev.preventDefault(); openTab(+ev.target.dataset.open); });
       songSections(s).forEach(x => {
         const id = secId(s.t, x), lab = document.createElement("label");
         lab.innerHTML = `<input type="checkbox" ${state.songs[id] ? "checked" : ""}> ${x}`;
@@ -710,6 +753,7 @@ function show(name) {
   document.querySelectorAll("nav button").forEach(b => b.classList.toggle("active", b.dataset.view === name));
   document.querySelectorAll("section.view").forEach(s => s.classList.toggle("active", s.id === "v-" + name));
   if (name !== "corso" && active) active();
+  if (name !== "tab" && atApi && atApi.playerState === 1) atApi.pause();
 }
 document.querySelectorAll("nav button").forEach(b => b.onclick = () => show(b.dataset.view));
 
@@ -795,6 +839,209 @@ document.getElementById("calBtn").onclick = async () => {
     msg.textContent = `Fatto: ${d.length}/8 pennate, latenza ${state.input.latency} ms.`;
   }, (12 * spb + .8) * 1000);
 };
+
+
+/* ===================== TABLATURE (alphaTab, Guitar Pro) ===================== */
+/* alphaTab è incluso in vendor/alphatab come dati JS, così funziona anche aprendo il file in locale
+   (Chrome blocca worker e caricamenti di rete sulle pagine file://). */
+let AT = null, atApi = null, atBlobUrl = null;
+const loadScript = src => new Promise((ok, ko) => { const e = document.createElement("script"); e.src = src; e.onload = ok; e.onerror = () => ko(new Error("non trovo " + src)); document.head.appendChild(e); });
+async function loadAlphaTab() {
+  if (AT) return AT;
+  for (const f of ["alphaTab.src.js", "sonivox.sf2.js", "bravura.woff2.js"]) await loadScript("vendor/alphatab/" + f);
+  atBlobUrl = URL.createObjectURL(new Blob([window.ALPHATAB_SRC], { type: "application/javascript" }));
+  const NativeWorker = window.Worker;
+  window.Worker = class extends NativeWorker {   // il worker di alphaTab parte direttamente dal codice incluso
+    constructor(url, opts) { super(typeof url === "string" && url.startsWith("blob:") ? atBlobUrl : url, opts && opts.type === "module" ? undefined : opts); }
+  };
+  await loadScript(atBlobUrl);
+  AT = window.alphaTab; return AT;
+}
+
+/* --- libreria in IndexedDB --- */
+const idb = () => new Promise((ok, ko) => { const r = indexedDB.open("corsoMetalTabs", 1); r.onupgradeneeded = () => r.result.createObjectStore("files", { keyPath: "id", autoIncrement: true }); r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error); });
+async function dbDo(mode, fn) { const db = await idb(); return new Promise((ok, ko) => { const tx = db.transaction("files", mode), st = tx.objectStore("files"), r = fn(st); tx.oncomplete = () => ok(r && r.result); tx.onerror = () => ko(tx.error); }); }
+let TABLIB = [];
+async function refreshLib() {
+  try { TABLIB = (await dbDo("readonly", st => st.getAll())).map(({ data, ...m }) => m); } catch { TABLIB = []; }
+  const el = document.getElementById("tabLib");
+  el.innerHTML = TABLIB.length ? "" : '<p class="muted">Nessuna tablatura importata.</p>';
+  TABLIB.forEach(f => {
+    const d = document.createElement("div"); d.className = "libitem";
+    d.innerHTML = `<span><b>${esc(f.title || f.name)}</b> <span class="muted">${esc(f.artist || "")} · ${esc(f.name)}</span></span><button class="btn primary">Apri</button><button class="btn">Elimina</button>`;
+    const [open, del] = d.querySelectorAll("button");
+    open.onclick = () => openTab(f.id);
+    del.onclick = async () => { if (confirm("Eliminare " + f.name + "?")) { await dbDo("readwrite", st => st.delete(f.id)); refreshLib(); renderBrani(); } };
+    el.appendChild(d);
+  });
+}
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+const norm = t => String(t || "").toLowerCase().replace(/\(.*?\)/g, "").replace(/[^a-z0-9]/g, "");
+const tabFor = title => TABLIB.find(f => norm(f.title) && (norm(f.title) === norm(title) || norm(f.title).includes(norm(title)) || norm(title).includes(norm(f.title))));
+
+document.getElementById("tabImport").onclick = () => {
+  const i = document.createElement("input"); i.type = "file"; i.multiple = true; i.accept = ".gp,.gp3,.gp4,.gp5,.gpx,.xml,.musicxml,.mxl";
+  i.onchange = async () => {
+    const msg = document.getElementById("tabMsg"); msg.textContent = "Lettura…";
+    await loadAlphaTab();
+    let ok = 0, lastId = null;
+    for (const f of i.files) {
+      const data = await f.arrayBuffer();
+      try {
+        const score = AT.importer.ScoreLoader.loadScoreFromBytes(new Uint8Array(data), new AT.Settings());
+        lastId = await dbDo("readwrite", st => st.add({ name: f.name, title: score.title, artist: score.artist, added: today(), data }));
+        ok++;
+      } catch (e) { msg.textContent = `${f.name}: formato non riconosciuto (${e.message})`; }
+    }
+    if (ok) msg.textContent = `Importati ${ok} file.`;
+    await refreshLib(); renderBrani();
+    if (ok === 1 && lastId) openTab(lastId);
+  };
+  i.click();
+};
+
+/* --- player --- */
+const TP = { id:null, track:null, secs:[], sec:-1, expected:[], onsets:[], results:[], offs:[], pass:{ ok:0, n:0 }, lastTick:0, listener:null, evalTimer:null };
+const $t = id => document.getElementById(id);
+$t("tabSpeed").innerHTML = [25,40,50,60,70,75,80,85,90,95,100].map(v => `<option value="${v}" ${v === 60 ? "selected" : ""}>${v}%</option>`).join("");
+
+async function openTab(id) {
+  show("tab");
+  const msg = $t("tabMsg"); msg.textContent = "Apro…";
+  await loadAlphaTab();
+  const rec = await dbDo("readonly", st => st.get(id));
+  if (!rec) { msg.textContent = "File non trovato."; return; }
+  TP.id = id;
+  if (!atApi) {
+    const st = new AT.Settings();
+    st.core.scriptFile = atBlobUrl; st.core.fontDirectory = null;
+    st.core.smuflFontSources = new Map([[AT.FontFileFormat.Woff2, window.BRAVURA_WOFF2]]);
+    st.player.enablePlayer = true; st.player.enableCursor = true; st.player.enableUserInteraction = true;
+    st.player.outputMode = AT.PlayerOutputMode.WebAudioScriptProcessor;
+    st.player.scrollElement = $t("atWrap");
+    st.display.staveProfile = AT.StaveProfile.Tab;
+    st.notation.rhythmMode = AT.TabRhythmMode.ShowWithBars;
+    atApi = new AT.AlphaTabApi($t("at"), st);
+    const b64 = window.SOUNDFONT_B64, bin = atob(b64), u = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    atApi.loadSoundFont(u, false);
+    atApi.error.on(e => { $t("tabMsg").textContent = "Errore: " + (e && e.message); });
+    atApi.scoreLoaded.on(onScore);
+    atApi.playerStateChanged.on(e => { $t("tabPlay").textContent = e.state === 1 ? "⏸ Pausa" : "▶ Suona"; if (e.state !== 1) stopListening(); });
+    atApi.playedBeatChanged.on(onBeat);
+    atApi.playerPositionChanged.on(e => { if (e.currentTick + 10 < TP.lastTick) endPass(); TP.lastTick = e.currentTick; });
+    atApi.playerFinished.on(() => endPass());
+  }
+  atApi.load(new Uint8Array(rec.data));
+  msg.textContent = "";
+}
+function onScore(score) {
+  $t("tabPlayer").style.display = "";
+  $t("tabTitle").textContent = [score.artist, score.title].filter(Boolean).join(" – ") || "Tablatura";
+  const guitarIdx = score.tracks.findIndex(t => /guit|chitar|rhythm|ritm|hetfield|schenker|jabs|schenker/i.test(t.name));
+  $t("tabTrack").innerHTML = score.tracks.map((t, i) => `<option value="${i}" ${i === Math.max(0, guitarIdx) ? "selected" : ""}>${esc(t.name || "Traccia " + (i + 1))}</option>`).join("");
+  selectTrack(Math.max(0, guitarIdx));
+  buildSections(score);
+}
+function selectTrack(i) {
+  const score = atApi.score; TP.track = score.tracks[i];
+  atApi.renderTracks([TP.track]);
+  applyMute();
+}
+function applyMute() {
+  if (!atApi?.score) return;
+  atApi.changeTrackMute(atApi.score.tracks, false);
+  if ($t("tabMine").checked) atApi.changeTrackMute([TP.track], true);
+}
+function buildSections(score) {
+  const mbs = score.masterBars, end = mbs.length ? mbs[mbs.length - 1].start + mbs[mbs.length - 1].calculateDuration() : 0;
+  let secs = [];
+  mbs.forEach((mb, i) => { if (mb.section) secs.push({ name: mb.section.text || mb.section.marker || "Sezione", bar: i, start: mb.start }); });
+  if (!secs.length) for (let i = 0; i < mbs.length; i += 8) secs.push({ name: `Battute ${i + 1}–${Math.min(i + 8, mbs.length)}`, bar: i, start: mbs[i].start });
+  secs.forEach((x, k) => x.end = k < secs.length - 1 ? secs[k + 1].start : end);
+  secs = secs.map((x, k) => ({ ...x, key: k + ". " + x.name }));
+  TP.secs = secs; TP.sec = -1; renderSecs();
+}
+function renderSecs() {
+  const best = (state.tabs && state.tabs[TP.id]) || {};
+  const el = $t("tabSecs"); el.innerHTML = "";
+  const all = document.createElement("button"); all.className = "btn" + (TP.sec < 0 ? " sel" : ""); all.textContent = "Brano intero" + (best.__all ? ` (${best.__all}%)` : "");
+  all.onclick = () => { TP.sec = -1; atApi.playbackRange = null; atApi.tickPosition = 0; renderSecs(); };
+  el.appendChild(all);
+  TP.secs.forEach((x, k) => {
+    const b = document.createElement("button"); b.className = "btn" + (TP.sec === k ? " sel" : "");
+    const v = best[x.key]; b.textContent = x.name + (v ? ` (${v}%${v >= 100 ? " ✔" : ""})` : "");
+    b.onclick = () => { TP.sec = k; const r = new AT.synth.PlaybackRange(); r.startTick = x.start; r.endTick = x.end; atApi.playbackRange = r; atApi.tickPosition = x.start; renderSecs(); };
+    el.appendChild(b);
+  });
+}
+$t("tabTrack").onchange = e => selectTrack(+e.target.value);
+$t("tabMine").onchange = applyMute;
+$t("tabSpeed").onchange = e => atApi && (atApi.playbackSpeed = +e.target.value / 100);
+$t("tabLoop").onchange = e => atApi && (atApi.isLooping = e.target.checked);
+$t("tabCount").onchange = e => atApi && (atApi.countInVolume = e.target.checked ? 1 : 0);
+$t("tabMetro").onchange = e => atApi && (atApi.metronomeVolume = e.target.checked ? 1 : 0);
+$t("tabStop").onclick = () => atApi && atApi.stop();
+$t("tabPlay").onclick = async () => {
+  if (!atApi) return;
+  atApi.playbackSpeed = +$t("tabSpeed").value / 100; atApi.isLooping = $t("tabLoop").checked;
+  atApi.countInVolume = $t("tabCount").checked ? 1 : 0; atApi.metronomeVolume = $t("tabMetro").checked ? 1 : 0;
+  if (atApi.playerState !== 1 && $t("tabListen").checked) {
+    try { if (!IN.stream) await openInput(state.input.deviceId); } catch (e) { $t("tabScore").innerHTML = `<span class="bad">Ingresso non disponibile (${esc(e.message)}). Vai nella pagina <b>Chitarra</b>.</span>`; return; }
+    startListening();
+  }
+  atApi.playPause();
+};
+
+/* --- ascolto sulle tablature: confronta le battute suonate dal player con le pennate dall'iRig --- */
+function startListening() {
+  stopListening();
+  TP.expected = []; TP.onsets = []; TP.pass = { ok: 0, n: 0 }; TP.offs = [];
+  TP.listener = o => TP.onsets.push(o); IN.listeners.add(TP.listener);
+  TP.evalTimer = setInterval(evalTab, 200);
+}
+function stopListening() { if (TP.listener) IN.listeners.delete(TP.listener); TP.listener = null; clearInterval(TP.evalTimer); TP.evalTimer = null; }
+function onBeat(beat) {
+  if (!TP.listener || !ac || !TP.track) return;
+  if (beat.voice.bar.staff.track !== TP.track || beat.isRest || beat.graceType) return;
+  const notes = beat.notes.filter(n => !n.isTieDestination && !n.isHammerPullDestination);
+  if (!notes.length) return;
+  TP.expected.push({ t: ac.currentTime, pcs: notes.map(n => ((n.realValue % 12) + 12) % 12), dead: notes.every(n => n.isDead) });
+}
+function median(a) { if (!a.length) return 0; const b = [...a].sort((x, y) => x - y); return b[Math.floor(b.length / 2)]; }
+function evalTab() {
+  const now = ac.currentTime, base = (state.input.latency || 0) / 1000;
+  /* il player di alphaTab ha il suo ritardo d'uscita: lo stimo dalla mediana degli scarti recenti */
+  const off = TP.offs.length >= 5 ? median(TP.offs) : base;
+  while (TP.expected.length && TP.expected[0].t < now - .45) {
+    const n = TP.expected.shift();
+    let best = null;
+    TP.onsets.forEach((o, k) => { if (o.used) return; const dt = o.t - n.t; if (dt > -.15 && dt < .35 && (!best || Math.abs(dt - off) < Math.abs(best.dt - off))) best = { o, dt }; });
+    let r = "miss";
+    if (best) {
+      best.o.used = true; TP.offs.push(best.dt); if (TP.offs.length > 30) TP.offs.shift();
+      const pc = pcOf(best.o.f), right = n.dead || pc < 0 || n.pcs.includes(pc);
+      r = right ? (Math.abs(best.dt - off) <= .07 ? "hit" : "warn") : "miss";
+    }
+    TP.pass.n++; if (r === "hit") TP.pass.ok++;
+    TP.results.push(r); if (TP.results.length > 48) TP.results.shift();
+  }
+  TP.onsets = TP.onsets.filter(o => !o.used && o.t > now - 1);
+  $t("tabDots").innerHTML = TP.results.map(r => `<i class="${r}"></i>`).join("");
+  if (TP.pass.n) $t("tabScore").innerHTML = `Giro in corso: <b>${TP.pass.ok}/${TP.pass.n}</b> note giuste e a tempo (${Math.round(TP.pass.ok / TP.pass.n * 100)}%) · velocità ${$t("tabSpeed").value}%`;
+}
+function endPass() {
+  if (!TP.listener || TP.pass.n < 4) { TP.pass = { ok: 0, n: 0 }; return; }
+  evalTab();
+  const pct = Math.round(TP.pass.ok / TP.pass.n * 100), speed = +$t("tabSpeed").value;
+  const key = TP.sec < 0 ? "__all" : TP.secs[TP.sec].key;
+  state.tabs = state.tabs || {}; state.tabs[TP.id] = state.tabs[TP.id] || {};
+  let saved = "";
+  if (pct >= 90 && speed > (state.tabs[TP.id][key] || 0)) { state.tabs[TP.id][key] = speed; save(); renderSecs(); saved = ` · <span class="ok">✔ salvato: pulito al ${speed}%</span>`; }
+  $t("tabScore").innerHTML = `Ultimo giro: <b class="${pct >= 90 ? "ok" : "bad"}">${pct}%</b> (${TP.pass.ok}/${TP.pass.n}) a velocità ${speed}%${saved}` + (pct >= 90 && speed < 100 ? " · prova a salire di velocità" : "");
+  TP.pass = { ok: 0, n: 0 };
+}
+refreshLib().then(renderBrani);
 
 renderAll();
 </script>
